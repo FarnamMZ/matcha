@@ -1,0 +1,14 @@
+difficulty easy
+kill @e[type=!player]
+fill -8 80 -4 10 86 14 minecraft:air
+fill -8 79 -4 10 79 14 minecraft:stone
+fill 3 79 6 9 79 12 minecraft:water
+time set 16500
+gamerule spawn_mobs false
+summon zombie 0.5 80 1.2 {NoAI:1b,Rotation:[165f,0f]}
+summon wither_skeleton 2.6 80 2.2 {NoAI:1b,Rotation:[180f,0f]}
+summon turtle -2 80 1.4 {NoAI:1b,Rotation:[180f,0f]}
+summon mannequin -1.2 80 3.4 {NoGravity:1b,Rotation:[180f,0f],CustomNameVisible:1b,CustomName:{text:"NPC"}}
+summon pig 4 80 4 {NoAI:1b,Rotation:[120f,0f]}
+gamemode spectator @a
+tp @a 0.5 81.4 -1.8 0 14

@@ -1,0 +1,2 @@
+time set midnight
+tp @a 0.5 81 -5 0 0

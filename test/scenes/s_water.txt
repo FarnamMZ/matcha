@@ -1,0 +1,10 @@
+kill @e[type=!player]
+fill -14 80 2 14 86 12 minecraft:air
+fill -8 80 5 8 83 5 minecraft:glass
+fill -8 80 7 8 83 7 minecraft:glass
+fill -8 80 6 -8 83 6 minecraft:glass
+fill 8 80 6 8 83 6 minecraft:glass
+fill -7 80 6 7 82 6 minecraft:water
+fill -8 80 11 0 84 12 minecraft:mangrove_leaves[persistent=true]
+summon mannequin 2 80 8.6 {NoGravity:1b,Rotation:[180f,0f]}
+summon pig 4.5 80 9 {NoAI:1b,Rotation:[90f,0f]}

@@ -1,0 +1,1 @@
+effect give @a blindness infinite 0 true

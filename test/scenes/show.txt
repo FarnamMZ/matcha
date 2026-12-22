@@ -1,0 +1,31 @@
+kill @e[type=!player]
+fill -40 80 -5 40 83 50 minecraft:air
+fill -40 84 -5 40 87 50 minecraft:air
+fill -40 88 -5 40 91 50 minecraft:air
+fill -40 92 -5 40 95 50 minecraft:air
+fill -80 79 -80 80 79 80 minecraft:grass_block
+fill -20 76 14 6 79 34 minecraft:sand
+fill -19 78 15 5 79 33 minecraft:water
+fill -14 77 18 0 77 30 minecraft:water
+fill 8 80 14 16 84 22 minecraft:spruce_planks
+fill 9 80 15 15 83 21 minecraft:air
+fill 7 85 13 17 85 23 minecraft:stone_bricks
+fill 8 86 14 16 86 22 minecraft:stone_bricks
+fill 12 80 14 12 81 14 minecraft:air
+fill 9 82 14 10 82 14 minecraft:glass
+fill 14 82 14 15 82 14 minecraft:glass
+setblock 12 83 18 minecraft:glowstone
+setblock 7 80 13 minecraft:lantern
+setblock 17 80 13 minecraft:lantern
+fill -4 80 8 4 80 11 minecraft:short_grass
+fill 0 80 9 2 80 10 minecraft:poppy
+fill -8 80 9 -6 80 10 minecraft:dandelion
+place feature minecraft:oak -9 80 11
+place feature minecraft:birch 5 80 26
+place feature minecraft:cherry -14 80 40
+place feature minecraft:fancy_oak 22 80 30
+place feature minecraft:oak 3 80 38
+summon mannequin 5 80 9 {NoGravity:1b,Rotation:[150f,0f],CustomNameVisible:1b,CustomName:{text:"Villager NPC"}}
+summon pig 2 80 7 {NoAI:1b,Rotation:[90f,0f],CustomNameVisible:1b,CustomName:{text:"Pig"}}
+summon cow -3 80 7 {NoAI:1b,Rotation:[40f,0f]}
+tp @a 1 82 -3 0 6

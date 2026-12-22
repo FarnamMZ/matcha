@@ -1,0 +1,6 @@
+kill @e[type=!player]
+fill -14 80 2 14 86 12 minecraft:air
+fill -6 80 8 6 84 9 minecraft:oak_leaves[persistent=true]
+item replace entity @a weapon.mainhand with minecraft:red_stained_glass
+summon mannequin -1.2 80 2.2 {NoGravity:1b,Rotation:[180f,0f]}
+summon mannequin 1.5 80 3.5 {NoGravity:1b,Rotation:[180f,0f]}

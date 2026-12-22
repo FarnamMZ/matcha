@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"tagtest","version":"1","environment":"client","entrypoints":{"client":["TagMod"]},"mixins":["tagtest.mixins.json"],"depends":{"iris":"*"}}

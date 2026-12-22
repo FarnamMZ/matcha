@@ -1,0 +1,16 @@
+kill @e[type=!player]
+fill -8 78 0 -2 79 8 minecraft:grass_block
+fill -10 80 -1 10 86 12 minecraft:air
+time set 9500
+gamerule spawn_mobs false
+fill -3 80 4 -1 82 5 minecraft:oak_leaves[persistent=true]
+fill 1 80 5 3 81 6 minecraft:stone_bricks
+setblock 1 80 4 minecraft:stone_bricks
+fill 3 80 2 4 82 2 minecraft:glass
+fill -2 80 1 0 80 2 minecraft:short_grass
+fill 90 80 60 92 95 62 minecraft:stone
+fill -4 84 7 4 84 9 minecraft:oak_planks
+summon mannequin 1.8 80 2.6 {NoGravity:1b,Rotation:[180f,0f]}
+summon pig 0.2 80 3.4 {NoAI:1b,Rotation:[90f,0f]}
+gamemode spectator @a
+tp @a 0.5 81.5 -2.5 0 14

@@ -1,0 +1,10 @@
+time set noon
+weather clear
+kill @e[type=!player]
+fill -10 79 -3 10 79 14 minecraft:grass_block
+fill -3 80 6 3 82 8 minecraft:oak_leaves[persistent=true]
+fill 4 80 6 6 84 8 minecraft:stone
+fill -6 83 7 -2 85 9 minecraft:oak_leaves[persistent=true]
+fill 0 80 9 0 85 9 minecraft:oak_log
+setblock -5 80 5 minecraft:stone
+tp @a 0.5 80 1.5 0 -15

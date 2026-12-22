@@ -1,0 +1,14 @@
+execute in minecraft:the_nether run forceload add -16 -16 16 16
+execute in minecraft:the_nether run fill -14 80 -4 14 90 16 minecraft:air
+execute in minecraft:the_nether run fill -14 79 -3 14 79 16 minecraft:grass_block
+execute in minecraft:the_nether run fill -9 80 9 9 83 10 minecraft:oak_leaves[persistent=true]
+execute in minecraft:the_nether run fill -8 80 6 -6 83 6 minecraft:red_stained_glass
+execute in minecraft:the_nether run fill -5 80 6 -3 83 6 minecraft:glass
+execute in minecraft:the_nether run fill 0 80 6 2 83 6 minecraft:blue_stained_glass
+execute in minecraft:the_nether run fill 3 80 6 5 83 6 minecraft:ice
+execute in minecraft:the_nether run fill 6 80 6 8 83 6 minecraft:slime_block
+execute in minecraft:the_nether run summon mannequin -7 80 7.6 {NoGravity:1b,Rotation:[180f,0f]}
+execute in minecraft:the_nether run summon mannequin -1.0 80 7.6 {NoGravity:1b,Rotation:[180f,0f],CustomNameVisible:1b,CustomName:{text:"OPEN NPC"}}
+execute in minecraft:the_nether run summon mannequin 1.5 80 7.6 {NoGravity:1b,Rotation:[180f,0f],CustomNameVisible:1b,CustomName:{text:"GLASS NPC"}}
+execute in minecraft:the_nether run summon mannequin 4.5 80 7.6 {NoGravity:1b,Rotation:[180f,0f]}
+execute in minecraft:the_nether run tp @a 0.5 80 -1.0 0 -8

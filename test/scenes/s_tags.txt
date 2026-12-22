@@ -1,0 +1,12 @@
+item replace entity @a weapon.mainhand with minecraft:air
+fill -14 80 2 14 92 14 minecraft:air
+time set noon
+weather clear
+kill @e[type=!player]
+fill -8 79 -3 8 79 12 minecraft:stone
+fill 0 80 3 5 86 3 minecraft:stone
+fill -8 80 9 8 90 9 minecraft:red_nether_bricks
+tp @a 0.0 80 0.0 0 -5
+summon armor_stand 0.0 80.3 5 {NoGravity:1b,Invisible:1b,CustomNameVisible:1b,CustomName:{text:"ENDERMAN",color:"red"}}
+summon armor_stand 0.0 79.9 5 {NoGravity:1b,Invisible:1b,CustomNameVisible:1b,CustomName:{text:"CLICK HERE",color:"yellow",bold:true}}
+summon pig -2.5 80 6 {NoAI:1b,CustomNameVisible:1b,CustomName:{text:"VISIBLE PIG"}}

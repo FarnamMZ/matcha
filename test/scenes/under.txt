@@ -1,0 +1,6 @@
+fill -9 60 -9 9 78 30 minecraft:sea_lantern
+fill -8 61 -8 8 77 29 minecraft:water
+fill -3 61 0 -1 66 2 minecraft:bricks
+fill 1 61 12 4 68 14 minecraft:oak_log
+effect give @a minecraft:water_breathing infinite 0 true
+tp @a 0.5 64 -7 0 5

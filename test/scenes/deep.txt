@@ -1,0 +1,7 @@
+time set noon
+fill -20 -45 -10 20 -30 60 minecraft:air
+fill -20 -46 -10 20 -46 60 minecraft:deepslate
+fill -2 -45 20 2 -38 22 minecraft:gold_block
+fill -20 -45 50 20 -32 50 minecraft:sea_lantern
+effect give @a night_vision infinite 0 true
+tp @a 0.5 -44 -5 0 5

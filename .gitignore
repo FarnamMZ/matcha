@@ -1,0 +1,5 @@
+# built packs: python build.py
+*.zip
+__pycache__/
+# loose comparison pictures; only docs/ is kept
+/*.png

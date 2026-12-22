@@ -1,0 +1,3 @@
+package tagmixin;
+import org.spongepowered.asm.mixin.*; import org.spongepowered.asm.mixin.injection.*; import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@Mixin(net.minecraft.client.Minecraft.class) public class Tick { @Inject(method="tick",at=@At("TAIL")) private void h(CallbackInfo c){ try{ Class.forName("TagMod").getMethod("tick").invoke(null);}catch(Exception e){throw new RuntimeException(e);} }  @Inject(method="renderFrame",at=@At("TAIL")) private void fr(CallbackInfo c){ try{ var f=Class.forName("TagMod").getField("frames"); f.setLong(null,f.getLong(null)+1);}catch(Exception e){throw new RuntimeException(e);} } }

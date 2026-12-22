@@ -1,0 +1,158 @@
+// Water, glass, ice and other see-through blocks. Colours leave this program already multiplied by their opacity.
+#include "/lib/common.glsl"
+#ifdef VSH
+    #include "/lib/wave.glsl"
+    in vec4 mc_Entity;
+    in vec4 at_midBlock;
+    out vec2 uv, lm;
+    out vec4 tint;
+    out vec3 player, normal;
+    flat out float id;
+    void main() {
+        uv = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
+        lm = saturate(((gl_TextureMatrix[1] * gl_MultiTexCoord1).xy - 1.0 / 32.0) * 16.0 / 15.0);
+        tint = gl_Color;
+        id = mc_Entity.x;
+        normal = normalize(mat3(gbufferModelViewInverse) * (gl_NormalMatrix * gl_Normal));
+        player = toPlayer((gl_ModelViewMatrix * gl_Vertex).xyz);
+        #ifdef WATER_WAVES
+            vec3 w = player + cameraPosition;
+            if (id == 10005.0 && fract(w.y + 0.001) > 0.05) player.y += (waterHeight(w.xz) - 0.6) * 0.05 * WATER_WAVE_HEIGHT;
+        #endif
+        gl_Position = jitter(gl_ProjectionMatrix * (gbufferModelView * vec4(player, 1.0)));
+    }
+#else
+    #include "/lib/light.glsl"
+    #include "/lib/fog.glsl"
+    in vec2 uv, lm;
+    in vec4 tint;
+    in vec3 player, normal;
+    flat in float id;
+    /* RENDERTARGETS: 0,1,2 */
+    layout(location = 0) out vec4 outColor;
+    layout(location = 1) out vec4 outData;
+    layout(location = 2) out vec4 outMask;
+
+    float ripple(vec2 p) {
+        float t = frameTimeCounter * WATER_SPEED;
+        return noise2(p * 0.9 + vec2(t * 0.55, t * 0.3)) * 0.6 + noise2(p * 2.1 - vec2(t * 0.5, -t * 0.7)) * 0.4;
+    }
+    // Follows the mirrored ray through the picture. a = 1 when it hit something.
+    vec4 traceScene(vec3 origin, vec3 dir) {
+        #if WATER_REFLECTION < 2
+            return vec4(0.0);
+        #else
+            float len = 0.35, dither = screenNoise(gl_FragCoord.xy + float(frameCounter % 8) * (AA == 2 ? 5.588 : 0.0));
+            vec3 p = origin + dir * len * dither;
+            for (int i = 0; i < REFLECTION_STEPS; i++) {
+                p += dir * len;
+                len *= 1.28;
+                vec4 c = gbufferProjection * vec4(p, 1.0);
+                if (c.w <= 0.0) break;
+                vec3 s = c.xyz / c.w * 0.5 + 0.5;
+                if (any(lessThan(s.xy, vec2(0.0))) || any(greaterThan(s.xy, vec2(1.0)))) break;
+                float d = textureLod(depthtex1, s.xy, 0.0).x;
+                if (d < 1.0 && d < s.z) {
+                    float behind = -p.z - viewDistance(d);
+                    if (behind < len * 1.6 + 0.3 && d > 0.56) {
+                        vec3 lo = p - dir * len / 1.28, hi = p; // home in on the surface
+                        for (int k = 0; k < 5; k++) {
+                            vec3 m = (lo + hi) * 0.5;
+                            c = gbufferProjection * vec4(m, 1.0);
+                            s = c.xyz / c.w * 0.5 + 0.5;
+                            if (textureLod(depthtex1, s.xy, 0.0).x < s.z) hi = m; else lo = m;
+                        }
+                        vec2 e = smoothstep(0.0, 0.10, s.xy) * smoothstep(0.0, 0.10, 1.0 - s.xy);
+                        return vec4(textureLod(colortex4, s.xy, 0.0).rgb, e.x * e.y);
+                    }
+                }
+            }
+            return vec4(0.0);
+        #endif
+    }
+
+    void main() {
+        vec4 tex = texture(gtexture, uv);
+        vec3 n = gl_FrontFacing ? normal : -normal;
+        vec3 dir = normalize(player);
+        vec3 light = lightSurface(player, n, lm, 1.0, 0.0);
+        vec3 color; float alpha;
+        float mat = MAT_NONE;
+        vec3 outN = n;
+
+        if (id == 10005.0) {
+            mat = MAT_WATER;
+            vec3 w = player + cameraPosition;
+            vec2 q = abs(normal.y) > 0.5 ? w.xz : vec2(w.x + w.z, w.y * 0.7 + frameTimeCounter);
+            #ifdef WATER_WAVES
+                float h = ripple(q), hx = ripple(q + vec2(0.12, 0.0)), hz = ripple(q + vec2(0.0, 0.12));
+                vec2 slope = vec2(h - hx, h - hz) * 1.1 * WATER_WAVE_HEIGHT;
+                slope *= 1.0 / (1.0 + length(player) * 0.03);
+            #else
+                float h = 0.5; vec2 slope = vec2(0.0);
+            #endif
+            if (abs(normal.y) > 0.5) outN = normalize(vec3(slope.x, n.y > 0.0 ? 1.0 : -1.0, slope.y));
+
+            float bed = viewDistance(texelFetch(depthtex1, ivec2(gl_FragCoord.xy), 0).x);
+            float thick = max(bed - viewDistance(gl_FragCoord.z), 0.0) * length(player) / max(viewDistance(gl_FragCoord.z), 0.05);
+
+            #if WATER_COLOR == 0
+                vec3 body = toLinear(tint.rgb);
+            #else
+                vec3 body = rgb255(WATER_R, WATER_G, WATER_B);
+            #endif
+            #ifdef WATER_TEXTURE
+                body *= 0.55 + 0.9 * luma(toLinear(tex.rgb));
+            #endif
+            body *= light * 0.85;
+            alpha = isEyeInWater == 1 ? 0.35 : mix(WATER_ALPHA, 1.0, 1.0 - exp(-thick * 0.16 * WATER_DENSITY_ABOVE));
+            // two flat tones, like brush strokes
+            body *= 1.0 + (WATER_REFLECTION > 0 ? 0.22 : 0.10) * (smoothstep(0.50, 0.54, h) - 0.5);
+            color = body * alpha;
+
+            float fres = 0.03 + 0.97 * pow(1.0 - saturate(dot(-dir, outN)), 5.0);
+            #if WATER_REFLECTION > 0
+            if (isEyeInWater == 0) {
+                vec3 rd = reflect(dir, outN);
+                rd.y = abs(rd.y);
+                vec3 sky = fullSky(rd, false) * smoothstep(0.35, 0.95, lm.y);
+                #if defined NETHER || defined END
+                    sky = skyGradient(rd);
+                #endif
+                vec4 hit = traceScene((gbufferModelView * vec4(player, 1.0)).xyz, normalize(mat3(gbufferModelView) * rd));
+                float k = saturate(fres * 1.1 + 0.05) * REFLECTION_STRENGTH;
+                color = mix(color, mix(sky, hit.rgb, hit.a), k);
+                alpha = mix(alpha, 1.0, k);
+                // sun glints
+                #if !defined NETHER && !defined END
+                    float g = pow(saturate(dot(rd, lightDir())), 180.0);
+                    color += directLight() * smoothstep(0.30, 0.45, g) * smoothstep(0.85, 0.95, lm.y) * 1.6;
+                #endif
+            }
+            #endif
+            if (WATER_FOAM > 0.0 && isEyeInWater == 0 && n.y > 0.5) {
+                float edge = 0.32 * WATER_FOAM * (0.6 + 0.8 * h);
+                float foam = smoothstep(edge, edge * 0.75, thick * abs(dir.y));
+                color = mix(color, light * 0.85, foam * 0.85); alpha = mix(alpha, 1.0, foam * 0.85);
+            }
+        } else {
+            vec4 c = tex * vec4(tint.rgb, 1.0);
+            alpha = c.a;
+            if (alpha < 0.004) discard;
+            color = toLinear(c.rgb) * light * alpha;
+            #ifdef GLASS_SHINE
+                if (id == 10008.0 && isEyeInWater == 0) {
+                    float f = pow(1.0 - saturate(dot(-dir, n)), 3.0) * 0.55;
+                    vec3 rd = reflect(dir, n);
+                    color += skyGradient(rd) * f * lm.y * lm.y;
+                    alpha = mix(alpha, 1.0, f * 0.6);
+                }
+            #endif
+        }
+        vec4 f = worldFog(player);
+        color = mix(color, f.rgb * alpha, f.a);
+        outColor = vec4(color, alpha);
+        outData = vec4(packNormal(outN), lm.y, mat);
+        outMask = vec4(0.0, 0.0, 0.0, alpha); // only fades colortex2.a, see shaders.properties
+    }
+#endif
