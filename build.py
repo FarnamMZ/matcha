@@ -13,8 +13,8 @@ def rgb(p, r, g, b, what):
 # --- outlines and light
 opt('CELSHADING', B, True, label='Celshading', tip='Drawn outlines around blocks, plants, mobs, players and NPCs.')
 opt('CEL_THICKNESS', S, '1.25', ['0.50','0.75','1.00','1.25','1.50','2.00','2.50','3.00','4.00'], 'Outline Thickness', 'Higher is bolder. No FPS cost.')
-opt('CEL_STRENGTH', S, '0.90', rng(.1, 1, .1), 'Outline Strength', 'Lower lets the picture show through the line.')
-opt('CEL_INNER', S, '0.50', rng(0, 1, .1), 'Inner Edges', 'Lines where two sides of a block meet. 0 keeps only the outer shape.')
+opt('CEL_STRENGTH', S, '1.00', rng(.1, 1, .1), 'Outline Strength', 'Lower lets the picture show through the line.')
+opt('CEL_INNER', S, '1.00', rng(0, 1, .1), 'Inner Edges', 'Lines where two sides of a block meet. 0 keeps only the outer shape.')
 opt('CEL_COLORED', B, True, label='Coloured Outlines', tip='Lines take a dark tone of the block instead of plain black.')
 opt('CEL_DISTANCE', S, '160.0', ['32.0','64.0','96.0','128.0','160.0','224.0','320.0','512.0'], 'Outline Distance', 'Outlines fade out at this many blocks.')
 opt('WHITE_WORLD', B, False, label='White World', tip='Blocks lose their texture. Good for looking at light and lines.')
