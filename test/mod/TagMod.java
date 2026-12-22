@@ -9,6 +9,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.irisshaders.iris.Iris;
 import java.nio.file.*;
 import java.util.*;
+// First line may be  world:<folder name>|<seed>|<normal or flat>  (default: a new flat world, seed 1).
 // plan.txt lines:  o:name|K=V,K=V   (V may be @min/@max/@flip)   c:file   spin:deg   gui:0|1   wait:   pack:zip
 public class TagMod implements ClientModInitializer {
   static int ticks=0,start=-1,idx=-1,next=0; static List<String> plan; static boolean creating=false,done=false; static float spin=0; static String shot=null; static int shotAt=0; static String pack; static String fps=null; static int fpsAt=0; public static long frames=0,f0=0,n0=0;
@@ -28,7 +29,8 @@ public class TagMod implements ClientModInitializer {
   static void t() throws Exception { Minecraft m=Minecraft.getInstance(); ticks++; if(done) return;
     if(ticks>12000){ log("timeout"); done=true; m.stop(); return; }
     if(m.level==null||m.player==null){ if(!creating && ticks>40){ creating=true;
-        m.createWorldOpenFlows().createFreshLevel("t"+System.currentTimeMillis(), new LevelSettings("t",GameType.CREATIVE,new LevelSettings.DifficultySettings(Difficulty.PEACEFUL,false,false),true,WorldDataConfiguration.DEFAULT), new WorldOptions(1L,false,false), r->r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), null); } return; }
+        String[] w={"t"+System.currentTimeMillis(),"1","flat"}; if(plan.get(0).startsWith("world:")){ w=plan.get(0).substring(6).split("[|]"); idx=0; } final boolean flat=w[2].equals("flat");
+        m.createWorldOpenFlows().createFreshLevel(w[0], new LevelSettings(w[0].startsWith("t1")?"t":w[0],GameType.CREATIVE,new LevelSettings.DifficultySettings(Difficulty.PEACEFUL,false,false),true,WorldDataConfiguration.DEFAULT), new WorldOptions(Long.parseLong(w[1]),!flat,false), r->r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(flat?WorldPresets.FLAT:WorldPresets.NORMAL).value().createWorldDimensions(), null); } return; }
     if(spin!=0){ m.player.getAbilities().flying=true; m.player.setDeltaMovement(spin,0,0); }
     if(start<0){ start=ticks; next=ticks+20; return; }
     if(shot!=null && ticks>=shotAt){ final String n=shot; shot=null; Screenshot.grab(new java.io.File("."), n+".png", m.gameRenderer.mainRenderTarget(), 1, c->{}); }
