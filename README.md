@@ -47,3 +47,7 @@ Change `src/` or `build.py`, never the zip.
 - **Players and NPCs** are drawn after the solid world, so they get their outlines in `late.glsl`, not `world.glsl`.
 - Do not turn on `SEPARATE_HARDWARE_SAMPLERS`: it removes the sun shadows.
 - An option's default must be in its list of values; `build.py` checks this.
+
+## Licence
+
+[MIT](LICENSE): use, change and share it freely, as long as you keep the copyright notice.

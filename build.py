@@ -186,7 +186,8 @@ SCREEN = {'deferred': 'ssao', 'deferred1': 'world', 'composite': 'late', 'compos
 
 def files():
     f = {'shaders/lib/settings.glsl': settings(), 'shaders/shaders.properties': properties(), 'shaders/lang/en_us.lang': lang(),
-         'README.txt': open(os.path.join(HERE, 'README.txt'), encoding='utf-8').read()}
+         'README.txt': open(os.path.join(HERE, 'README.txt'), encoding='utf-8').read(),
+         'LICENSE': open(os.path.join(HERE, 'LICENSE'), encoding='utf-8').read()}
     for d in ('lib', 'program'):
         for n in os.listdir(os.path.join(HERE, 'src', d)):
             if n != 'settings.glsl': f['shaders/%s/%s' % (d, n)] = open(os.path.join(HERE, 'src', d, n), encoding='utf-8').read()
