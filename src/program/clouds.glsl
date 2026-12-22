@@ -21,6 +21,9 @@
         c = mix(c, skyGradient(d), 0.50 - 0.15 * abs(d.y));
         float a = tint.a * CLOUD_ALPHA * 0.75;
         c = mix(c, skyGradient(d), smoothstep(0.35, 1.0, length(player.xz) / 1200.0));
-        outColor = vec4(c, a);
+        // at night the clouds are nearly black: cover the stars behind them without getting brighter
+        float solid = mix(max(a, tint.a * CLOUD_ALPHA), a, dayAmount(sunDir().y));
+        c = mix(skyGradient(d), c, a / max(solid, 0.001));
+        outColor = vec4(c, solid);
     }
 #endif

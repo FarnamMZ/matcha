@@ -105,6 +105,7 @@
                 body *= 0.55 + 0.9 * luma(toLinear(tex.rgb));
             #endif
             body *= light * 0.85;
+            if (isEyeInWater == 0) body *= mix(0.30, 1.0, exp(-thick * abs(dir.y) * 0.12)); // deep water is darker
             alpha = isEyeInWater == 1 ? 0.35 : mix(WATER_ALPHA, 1.0, 1.0 - exp(-thick * 0.16 * WATER_DENSITY_ABOVE));
             // two flat tones, like brush strokes
             body *= 1.0 + (WATER_REFLECTION > 0 ? 0.22 : 0.10) * (smoothstep(0.50, 0.54, h) - 0.5);
