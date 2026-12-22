@@ -111,14 +111,16 @@
                 alpha = 0.35;
                 color = body * alpha;
             } else {
-                // The water filters the light from the ground: other colours than its own fade first, and all of them fade
-                // with the real depth below the surface. So it is clear and vivid where shallow, dense and dark where deep,
-                // and shallow water stays clear when seen from the side.
+                // The water filters the light from the ground: other colours than its own go first. How much is left follows
+                // the light of the game, which loses one of its 15 levels per block of water: hardly any change at first,
+                // then a quick drop into the dark. This uses the real depth, so shallow water is also clear from the side.
                 // Falling and sloped water is a thin sheet, whatever is behind it.
                 float level = smoothstep(0.970, 0.995, abs(normalize(cross(dFdx(player), dFdy(player))).y));
-                float deep = thick * abs(dir.y) * WATER_DENSITY_ABOVE * level;
-                vec3 through = min((1.0 - WATER_ALPHA) * mix(vec3(0.42), vec3(1.90), hue), 1.0) * exp(-deep * mix(vec3(0.78), vec3(0.50), hue));
-                color = body * mix(vec3(0.78), vec3(1.10), hue) * WATER_ALPHA * mix(0.46, 0.70, exp(-deep * 0.6));
+                float left = saturate(1.0 - thick * abs(dir.y) * level * WATER_DENSITY_ABOVE * 4.0 / 15.0);
+                left /= 4.0 - 3.0 * left;
+                left = mix(left, 1.0 - pow(1.0 - left, 4.0), 0.5);
+                vec3 through = min((1.0 - WATER_ALPHA) * mix(vec3(0.50), vec3(1.80), pow(hue, vec3(0.8))), 1.0) * pow(vec3(max(left, 1e-4)), mix(vec3(1.2), vec3(0.9), hue));
+                color = body * mix(vec3(0.50), vec3(1.25), hue) * WATER_ALPHA * mix(1.20, 0.50, level);
                 alpha = 1.0 - through.g; // red and blue follow in late.glsl
                 filterData = packFilter(through);
             }

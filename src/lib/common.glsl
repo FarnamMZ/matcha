@@ -89,14 +89,14 @@ vec3 unpackNormal(vec2 e) {
 // Colour filter of water: red and blue compared to green, in one number. Blending has a single opacity for all colours, so
 // water.glsl blends with the opacity for green and late.glsl multiplies by this afterwards, once per pixel.
 float packFilter(vec3 through) {
-    vec2 q = clamp(through.rb / max(through.g, 1e-5), 0.3, 4.0); // limited, so that two faces of water in a row cannot go wrong
-    q = round(sqrt(q / 4.0) * 255.0);
+    vec2 q = clamp(through.rb / max(through.g, 1e-5), 0.3, 6.0); // limited, so that two faces of water in a row cannot go wrong
+    q = round(sqrt(q / 6.0) * 255.0);
     return (q.x * 256.0 + q.y) / 65535.0;
 }
 vec3 unpackFilter(float z) {
     float v = round(z * 65535.0);
     vec2 q = vec2(floor(v / 256.0), mod(v, 256.0)) / 255.0;
-    q = q * q * 4.0;
+    q = q * q * 6.0;
     return vec3(q.x, 1.0, q.y);
 }
 
