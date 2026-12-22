@@ -29,9 +29,7 @@ float inkWorld(float depth) {
     }
     if (text > 0.5) return 0.0;
     float d = 1.0 / nearest;
-    line *= 1.0 - smoothstep(CEL_DISTANCE * 0.5, CEL_DISTANCE, d);
-    crease *= CEL_INNER * (1.0 - smoothstep(20.0, 70.0, d));
-    return max(line, crease);
+    return max(line, crease * CEL_INNER) * (1.0 - smoothstep(CEL_DISTANCE * 0.5, CEL_DISTANCE, d));
 }
 
 void main() {

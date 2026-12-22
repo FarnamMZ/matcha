@@ -1,7 +1,7 @@
 """Builds the Matcha shader pack:  python build.py [output.zip]
 Every option is described once below; the settings file, menu, sliders and names are generated from it."""
 import os, sys, zipfile
-HERE = os.path.dirname(os.path.abspath(__file__)); VERSION = '1.2'
+HERE = os.path.dirname(os.path.abspath(__file__)); VERSION = '1.3.0'
 def rng(a, b, s, nd=2): return [('%.*f' % (nd, a + i * s)) for i in range(int(round((b - a) / s)) + 1)]
 RGB = [str(i) + '.0' for i in range(0, 256, 5)]
 B, C, S = 'bool', 'choice', 'slider'
@@ -13,8 +13,8 @@ def rgb(p, r, g, b, what):
 # --- outlines and light
 opt('CELSHADING', B, True, label='Celshading', tip='Drawn outlines around blocks, plants, mobs, players and NPCs.')
 opt('CEL_THICKNESS', S, '1.25', ['0.50','0.75','1.00','1.25','1.50','2.00','2.50','3.00','4.00'], 'Outline Thickness', 'Higher is bolder. No FPS cost.')
-opt('CEL_STRENGTH', S, '0.90', rng(.1, 1, .1), 'Outline Strength', 'Lower lets the picture show through the line.')
-opt('CEL_INNER', S, '0.50', rng(0, 1, .1), 'Inner Edges', 'Lines where two sides of a block meet. 0 keeps only the outer shape.')
+opt('CEL_STRENGTH', S, '1.00', rng(.1, 1, .1), 'Outline Strength', 'Lower lets the picture show through the line.')
+opt('CEL_INNER', S, '1.00', rng(0, 1, .1), 'Inner Edges', 'Lines where two sides of a block meet. 0 keeps only the outer shape.')
 opt('CEL_COLORED', B, True, label='Coloured Outlines', tip='Lines take a dark tone of the block instead of plain black.')
 opt('CEL_DISTANCE', S, '160.0', ['32.0','64.0','96.0','128.0','160.0','224.0','320.0','512.0'], 'Outline Distance', 'Outlines fade out at this many blocks.')
 opt('WHITE_WORLD', B, False, label='White World', tip='Blocks lose their texture. Good for looking at light and lines.')
@@ -85,7 +85,7 @@ opt('WATER_SPEED', S, '0.50', rng(.1, 2, .1), 'Wave Speed')
 opt('WATER_REFLECTION', C, '0', ['0','1','2'], 'Reflections', '', {'0':'Off','1':'Sky','2':'Sky and World'})
 opt('REFLECTION_STRENGTH', S, '1.00', rng(.1, 1, .1), 'Reflection Strength')
 opt('REFLECTION_STEPS', S, '16', ['10','16','24','32'], 'Reflection Quality')
-opt('WATER_REFRACTION', S, '0.20', rng(0, 2, .1), 'Refraction', 'Bends what is behind the water. 0 is off.')
+opt('WATER_REFRACTION', S, '0.00', rng(0, 2, .1), 'Refraction', 'Bends what is behind the water. 0 is off.')
 opt('WATER_FOAM', S, '0.00', rng(0, 2, .25), 'Shore Foam', '0 is off.')
 opt('CAUSTICS', B, True, label='Light Patterns', tip='Moving light on the ground while you are under water.')
 opt('GLASS_SHINE', B, True, label='Glass Shine')

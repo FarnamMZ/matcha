@@ -47,10 +47,13 @@ void main() {
             float thick = viewDistance(texture(depthtex1, uv).x) - viewDistance(d0);
             vec3 n = unpackNormal(data.xy);
             vec2 q = uv + (mat3(gbufferModelView) * vec3(n.x, 0.0, n.z)).xy * 0.22 * WATER_REFRACTION * saturate(thick) / (1.0 + viewDistance(d0) * 0.12);
-            if (IS_MAT(texture(colortex1, q).w, MAT_WATER)) p = q; // never pull in the shore or something in front
+            vec4 there = texelFetch(colortex1, ivec2(q * vec2(viewWidth, viewHeight)), 0);
+            if (IS_MAT(there.w, MAT_WATER) && abs(there.z - packFilter(vec3(1.0))) > 0.00001) p = q; // never pull in the shore or something in front
         }
     #endif
     vec3 c = texture(colortex0, p).rgb;
+    vec4 water = texelFetch(colortex1, ivec2(p * vec2(viewWidth, viewHeight)), 0);
+    if (IS_MAT(water.w, MAT_WATER)) c *= unpackFilter(water.z);
     #ifdef CELSHADING
         float dist;
         float ink = inkEntities(dist);

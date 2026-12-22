@@ -56,7 +56,10 @@ void main() {
     #endif
     #ifdef NIGHT_EYE
         float l = luma(c);
-        c = mix(c, l * vec3(0.72, 0.98, 1.60), NIGHT_EYE_AMOUNT * (1.0 - smoothstep(0.0, 0.045, l)) * (1.0 - nightVision));
+        float amount = NIGHT_EYE_AMOUNT;
+        // by day, deep water is dark but keeps its blue
+        if (isEyeInWater == 0 && IS_MAT(texture(colortex1, p).w, MAT_WATER)) amount *= 1.0 - smoothstep(-0.08, 0.22, worldDir(sunPosition).y);
+        c = mix(c, l * vec3(0.72, 0.98, 1.60), amount * (1.0 - smoothstep(0.0, 0.045, l)) * (1.0 - nightVision));
     #endif
     c *= mix(vec3(1.0), vec3(1.10, 1.0, 0.78), WARMTH);
     c = curve(max(c * EXPOSURE, 0.0));
