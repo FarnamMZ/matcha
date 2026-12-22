@@ -8,12 +8,13 @@ in vec2 uv;
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outCopy;
 
-float inkWorld(float depth) {
+float inkWorld(float depth, out float d) { // d: distance of the nearest thing the line belongs to
     vec2 s = inkStep();
     vec2 o[4] = vec2[4](vec2(s.x, 0.0), vec2(0.0, s.y), s * 0.75, vec2(s.x, -s.y) * 0.75);
     float mid = invZ(depth), dist = 1.0 / mid;
     vec4 data = texture(colortex1, uv);
     vec3 n = unpackNormal(data.xy);
+    d = dist;
     float line = 0.0, crease = 0.0, text = float(IS_MAT(data.w, MAT_TEXT)), nearest = mid;
     for (int i = 0; i < 4; i++) {
         float a = invZ(textureLod(depthtex0, uv + o[i], 0.0).x), b = invZ(textureLod(depthtex0, uv - o[i], 0.0).x);
@@ -28,7 +29,7 @@ float inkWorld(float depth) {
         #endif
     }
     if (text > 0.5) return 0.0;
-    float d = 1.0 / nearest;
+    d = 1.0 / nearest;
     return max(line, crease * CEL_INNER) * (1.0 - smoothstep(CEL_DISTANCE * 0.5, CEL_DISTANCE, d));
 }
 
@@ -46,7 +47,9 @@ void main() {
             c *= mix(1.0, 0.15, smoothstep(0.0, -0.4, d.y) * (1.0 - smoothstep(0.0, 0.5, eyeBrightnessSmooth.y / 240.0)));
         #endif
         #ifdef CELSHADING
-            c = inkColor(c, inkWorld(depth));
+            // the line belongs to the land in front of the sky, so it disappears in the fog together with it
+            float dist, ink = inkWorld(depth, dist);
+            if (ink > 0.0) c = inkColor(c, ink * (1.0 - worldFog(toPlayer(view * (dist / -view.z))).a));
         #endif
     } else {
         c = texture(colortex0, uv).rgb;
@@ -60,7 +63,8 @@ void main() {
             c *= ao / w;
         #endif
         #ifdef CELSHADING
-            c = inkColor(c, inkWorld(depth));
+            float dist;
+            c = inkColor(c, inkWorld(depth, dist));
         #endif
         if (depth > 0.56) { vec4 f = worldFog(toPlayer(view)); c = mix(c, f.rgb, f.a); }
     }
