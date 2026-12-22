@@ -107,8 +107,6 @@
             #endif
             vec3 hue = body / max(max(body.r, body.g), max(body.b, 0.001));
             body *= light * 0.85;
-            // two flat tones, like brush strokes
-            body *= 1.0 + (WATER_REFLECTION > 0 ? 0.22 : 0.10) * (smoothstep(0.50, 0.54, h) - 0.5);
             if (isEyeInWater == 1) {
                 alpha = 0.35;
                 color = body * alpha;
