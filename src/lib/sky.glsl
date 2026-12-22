@@ -18,7 +18,7 @@ vec3 directLight() {
     #else
         float y = sunDir().y;
         vec3 sun = mix(vec3(1.0, 0.46, 0.18), vec3(1.0, 0.93, 0.80), smoothstep(0.02, 0.40, y)) * 0.44;
-        vec3 moon = vec3(0.42, 0.50, 0.78) * 0.040 * NIGHT_BRIGHTNESS;
+        vec3 moon = vec3(0.35, 0.34, 2.05) * 0.036 * NIGHT_BRIGHTNESS;
         vec3 c = y > 0.0 ? sun * smoothstep(0.0, 0.07, y) : moon * smoothstep(0.0, 0.10, -y);
         return c * SUN_STRENGTH * (1.0 - 0.85 * rainStrength);
     #endif
@@ -30,7 +30,7 @@ vec3 ambientLight() {
         return vec3(0.27, 0.24, 0.36) * AMBIENT_STRENGTH;
     #else
         float y = sunDir().y;
-        vec3 c = mix(vec3(0.017, 0.021, 0.038) * NIGHT_BRIGHTNESS, vec3(0.56, 0.54, 0.53), dayAmount(y));
+        vec3 c = mix(vec3(0.013, 0.0135, 0.090) * NIGHT_BRIGHTNESS, vec3(0.56, 0.54, 0.53), dayAmount(y));
         c = mix(c, vec3(0.34, 0.25, 0.29), duskAmount(y) * 0.6);
         c = mix(c, vec3(luma(c)), rainStrength * 0.6);
         return c * AMBIENT_STRENGTH;
@@ -60,7 +60,7 @@ vec3 skyGradient(vec3 d) {
         #endif
         vec3 horizon = mix(zenith, vec3(0.50, 0.68, 1.0), 0.70);
         vec3 c = mix(horizon, zenith, 1.0 - pow(1.0 - min(up * 1.35, 1.0), 2.2));
-        vec3 night = mix(vec3(0.0016, 0.0030, 0.0056), vec3(0.0002, 0.0004, 0.0010), pow(up, 0.55)) * NIGHT_BRIGHTNESS;
+        vec3 night = mix(vec3(0.0, 0.0010, 0.0028), vec3(0.0, 0.0002, 0.0006), pow(up, 0.40)) * NIGHT_BRIGHTNESS;
         c = mix(night, c, day);
         // sunset: warm towards the sun, pink on the other side
         float toSun = dot(normalize(d.xz + 1e-4), normalize(s.xz + 1e-4)) * 0.5 + 0.5;
@@ -77,11 +77,11 @@ float stars(vec3 d) {
     uv *= 42.0;
     vec2 cell = floor(uv);
     float h = hash12(cell);
-    if (h < 0.962) return 0.0;
+    if (h < 0.970) return 0.0;
     vec2 q = fract(uv) - 0.5 - (vec2(hash12(cell + 5.1), hash12(cell + 9.7)) - 0.5) * 0.6;
-    float size = mix(0.07, 0.17, fract(h * 917.0));
+    float size = mix(0.06, 0.12, fract(h * 917.0));
     float twinkle = 0.75 + 0.25 * sin(frameTimeCounter * (1.0 + fract(h * 37.0) * 2.0) + h * 80.0);
-    return step(abs(q.x) + abs(q.y), size) * twinkle;
+    return step(max(abs(q.x), abs(q.y)), size) * twinkle;
 }
 
 // Flat-shaded drawn clouds: x = coverage, y = lit part
@@ -104,7 +104,7 @@ vec3 cloudColor(float lit) {
     #else
         vec3 tint = vec3(1.0);
     #endif
-    tint *= mix(0.35, 1.0, smoothstep(-0.20, 0.05, sunDir().y)); // only a hint of them at night
+    tint *= mix(0.12, 1.0, smoothstep(-0.20, 0.05, sunDir().y)); // only a hint of them at night
     return tint * (ambientLight() / AMBIENT_STRENGTH * 1.25 + directLight() / SUN_STRENGTH * mix(0.12, 0.80, lit));
 }
 
@@ -129,7 +129,7 @@ vec3 fullSky(vec3 d, bool discs) {
         float clear = 1.0 - rainStrength;
         float day = dayAmount(s.y);
         #ifdef STARS
-            c += stars(d) * (1.0 - day) * (1.0 - day) * clear * smoothstep(-0.02, 0.06, d.y) * vec3(0.90, 0.95, 1.0);
+            c += stars(d) * (1.0 - day) * (1.0 - day) * clear * smoothstep(-0.02, 0.06, d.y) * vec3(0.50, 0.58, 0.64);
         #endif
         float sd = dot(d, s), md = dot(d, -s);
         vec3 warm = mix(vec3(1.0, 0.45, 0.15), vec3(1.0, 0.90, 0.68), smoothstep(0.0, 0.35, s.y));
