@@ -1,0 +1,6 @@
+kill @e[type=!player]
+summon mannequin -2 78 9 {NoGravity:1b,Rotation:[150f,0f],CustomNameVisible:1b,CustomName:{text:"Swimmer"}}
+summon pig 3 77 10 {NoAI:1b,NoGravity:1b,Rotation:[90f,0f]}
+summon cod 0 77 7 {NoAI:1b,NoGravity:1b}
+summon armor_stand 1 76 12 {NoGravity:1b}
+fill -1 80 4 3 82 4 minecraft:glass

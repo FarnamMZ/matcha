@@ -12,8 +12,9 @@
     #include "/lib/sky.glsl"
     in vec4 tint;
     in vec3 player;
-    /* RENDERTARGETS: 0 */
+    /* RENDERTARGETS: 0,1 */
     layout(location = 0) out vec4 outColor;
+    layout(location = 1) out vec4 outData;
     void main() {
         vec3 c = cloudColor(smoothstep(0.75, 0.95, luma(tint.rgb) / max(max(skyColor.b, luma(tint.rgb)), 0.05)));
         vec3 d = normalize(player);
@@ -25,5 +26,6 @@
         float solid = mix(max(a, tint.a * CLOUD_ALPHA), a, dayAmount(sunDir().y));
         c = mix(skyGradient(d), c, a / max(solid, 0.001));
         outColor = vec4(c, solid);
+        outData = vec4(0.0); // so that water below does not colour the cloud
     }
 #endif

@@ -19,7 +19,7 @@ uniform int isEyeInWater, frameCounter, heldBlockLightValue, heldBlockLightValue
 
 /*
 const int colortex0Format = RGBA16F;        // scene, linear light
-const int colortex1Format = RGBA16;         // xy world normal, z sky light, w material
+const int colortex1Format = RGBA16;         // xy world normal, z sky light (for water: its colour filter), w material
 const int colortex2Format = RGBA32F;        // late entities, see lib/ink.glsl
 const int colortex3Format = R11F_G11F_B10F; // bloom source
 const int colortex4Format = RGBA16F;        // solid world before glass and water (a = 1 once it is ready)
@@ -28,6 +28,7 @@ const int colortex6Format = R8;             // ambient occlusion
 */
 const bool colortex5Clear = false;
 const vec4 colortex0ClearColor = vec4(0.0, 0.0, 0.0, 1.0);
+const vec4 colortex1ClearColor = vec4(0.0, 0.0, 0.0, 0.0); // the default is white, which would mean water
 const vec4 colortex2ClearColor = vec4(0.0, 0.0, 0.0, 1.0);
 const vec4 colortex4ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
 const vec4 colortex6ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
@@ -37,8 +38,8 @@ const vec4 colortex6ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
 #define MAT_SOLID 0.2
 #define MAT_PLANT 0.4
 #define MAT_HAND 0.6
-#define MAT_WATER 0.8
-#define MAT_TEXT 1.0
+#define MAT_TEXT 0.8
+#define MAT_WATER 1.0 // must be 1: it is also the opacity that lets water, but not glass, replace what is stored (see shaders.properties)
 #define IS_MAT(x, m) (abs((x) - (m)) < 0.05)
 
 #define saturate(x) clamp(x, 0.0, 1.0)
@@ -83,6 +84,20 @@ vec3 unpackNormal(vec2 e) {
     float t = max(-n.z, 0.0);
     n.xy -= vec2(n.x >= 0.0 ? t : -t, n.y >= 0.0 ? t : -t);
     return normalize(n);
+}
+
+// Colour filter of water: red and blue compared to green, in one number. Blending has a single opacity for all colours, so
+// water.glsl blends with the opacity for green and late.glsl multiplies by this afterwards, once per pixel.
+float packFilter(vec3 through) {
+    vec2 q = clamp(through.rb / max(through.g, 1e-5), 0.3, 4.0); // limited, so that two faces of water in a row cannot go wrong
+    q = round(sqrt(q / 4.0) * 255.0);
+    return (q.x * 256.0 + q.y) / 65535.0;
+}
+vec3 unpackFilter(float z) {
+    float v = round(z * 65535.0);
+    vec2 q = vec2(floor(v / 256.0), mod(v, 256.0)) / 255.0;
+    q = q * q * 4.0;
+    return vec3(q.x, 1.0, q.y);
 }
 
 // One over the distance in front of the camera. It is linear in the depth buffer and, unlike the distance itself,

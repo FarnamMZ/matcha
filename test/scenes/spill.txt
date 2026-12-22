@@ -1,0 +1,7 @@
+fill -12 79 10 12 85 34 minecraft:air
+fill -12 76 10 12 79 34 minecraft:sand
+fill -3 80 22 3 83 26 minecraft:sand
+setblock 0 84 24 minecraft:water
+time set noon
+setblock 0 83 8 minecraft:barrier
+tp @a 0.5 84 8.5 0 18

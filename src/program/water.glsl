@@ -79,6 +79,7 @@
         vec3 color; float alpha;
         float mat = MAT_NONE;
         vec3 outN = n;
+        float filterData = packFilter(vec3(1.0));
 
         if (id == 10005.0) {
             mat = MAT_WATER;
@@ -104,12 +105,25 @@
             #ifdef WATER_TEXTURE
                 body *= 0.55 + 0.9 * luma(toLinear(tex.rgb));
             #endif
+            vec3 hue = body / max(max(body.r, body.g), max(body.b, 0.001));
             body *= light * 0.85;
-            if (isEyeInWater == 0) body *= mix(0.30, 1.0, exp(-thick * abs(dir.y) * 0.12)); // deep water is darker
-            alpha = isEyeInWater == 1 ? 0.35 : mix(WATER_ALPHA, 1.0, 1.0 - exp(-thick * 0.16 * WATER_DENSITY_ABOVE));
             // two flat tones, like brush strokes
             body *= 1.0 + (WATER_REFLECTION > 0 ? 0.22 : 0.10) * (smoothstep(0.50, 0.54, h) - 0.5);
-            color = body * alpha;
+            if (isEyeInWater == 1) {
+                alpha = 0.35;
+                color = body * alpha;
+            } else {
+                // The water filters the light from the ground: other colours than its own fade first, and all of them fade
+                // with the real depth below the surface. So it is clear and vivid where shallow, dense and dark where deep,
+                // and shallow water stays clear when seen from the side.
+                // Falling and sloped water is a thin sheet, whatever is behind it.
+                float level = smoothstep(0.970, 0.995, abs(normalize(cross(dFdx(player), dFdy(player))).y));
+                float deep = thick * abs(dir.y) * WATER_DENSITY_ABOVE * level;
+                vec3 through = min((1.0 - WATER_ALPHA) * mix(vec3(0.42), vec3(1.90), hue), 1.0) * exp(-deep * mix(vec3(0.78), vec3(0.50), hue));
+                color = body * mix(vec3(0.78), vec3(1.10), hue) * WATER_ALPHA * mix(0.46, 0.70, exp(-deep * 0.6));
+                alpha = 1.0 - through.g; // red and blue follow in late.glsl
+                filterData = packFilter(through);
+            }
 
             float fres = 0.03 + 0.97 * pow(1.0 - saturate(dot(-dir, outN)), 5.0);
             #if WATER_REFLECTION > 0
@@ -152,8 +166,11 @@
         }
         vec4 f = worldFog(player);
         color = mix(color, f.rgb * alpha, f.a);
+        if (mat == MAT_WATER) color /= unpackFilter(filterData); // only the light from behind may be filtered
         outColor = vec4(color, alpha);
-        outData = vec4(packNormal(outN), lm.y, mat);
+        outData = mat == MAT_WATER ? vec4(packNormal(outN), filterData, mat)
+                : alpha > 0.7 ? vec4(packNormal(vec3(0.0, 1.0, 0.0)), filterData, MAT_WATER) // the solid parts of glass: no filter
+                : vec4(0.0); // clear glass keeps what is stored
         outMask = vec4(0.0, 0.0, 0.0, alpha); // only fades colortex2.a, see shaders.properties
     }
 #endif
