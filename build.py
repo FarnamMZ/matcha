@@ -1,7 +1,7 @@
 """Builds the Matcha shader pack:  python build.py [output.zip]
 Every option is described once below; the settings file, menu, sliders and names are generated from it."""
 import os, sys, zipfile
-HERE = os.path.dirname(os.path.abspath(__file__)); VERSION = '1.3.0'
+HERE = os.path.dirname(os.path.abspath(__file__)); VERSION = '1.3.1'
 def rng(a, b, s, nd=2): return [('%.*f' % (nd, a + i * s)) for i in range(int(round((b - a) / s)) + 1)]
 RGB = [str(i) + '.0' for i in range(0, 256, 5)]
 B, C, S = 'bool', 'choice', 'slider'
