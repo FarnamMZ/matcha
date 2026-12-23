@@ -69,6 +69,5 @@ void main() {
         if (depth > 0.56) { vec4 f = worldFog(toPlayer(view)); c = mix(c, f.rgb, f.a); }
     }
     outColor = vec4(c, 1.0);
-    bool loose = IS_MAT(texture(colortex1, uv).w, MAT_PLANT); // plants and particles
-    outCopy = vec4(c, loose ? 10000.0 : 1.0 + min(viewDistance(depth), 5000.0)); // a: distance, for the shore line
+    outCopy = vec4(c, 1.0);
 }

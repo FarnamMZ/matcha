@@ -48,40 +48,6 @@
         float t = frameTimeCounter * WATER_SPEED;
         return noise2(p * 0.9 + vec2(t * 0.55, t * 0.3)) * 0.6 + noise2(p * 2.1 - vec2(t * 0.5, -t * 0.7)) * 0.4;
     }
-    // Thin drawn curves that wander over the surface and break off here and there.
-    float drawnLines(vec2 p) {
-        float t = frameTimeCounter * WATER_SPEED;
-        vec2 q = p * vec2(0.30, 0.46) + vec2(noise2(p * 0.42 + t * 0.22), noise2(p * 0.42 + 31.0 - t * 0.18)) * 1.4;
-        float n = noise2(q + vec2(t * 0.16, -t * 0.10));
-        float d = abs(n - 0.5) / max(length(vec2(dFdx(n), dFdy(n))), 1e-4);      // distance from the curve in pixels
-        float wide = clamp(0.045 * viewHeight / max(length(player), 0.5), 0.8, 7.0); // about as thick as a pixel of a block
-        float broken = smoothstep(0.52, 0.60, noise2(p * 0.24 + vec2(-t * 0.12, t * 0.15) + 17.0));
-        return (1.0 - smoothstep(wide * 0.5, wide * 0.5 + 1.0, d)) * broken * (1.0 - smoothstep(35.0, 70.0, length(player)));
-    }
-    // Is there land at this place just under the surface? Looks at the finished solid world.
-    float landAt(vec3 at) {
-        vec4 c = gbufferProjection * (gbufferModelView * vec4(at, 1.0));
-        vec3 s = c.xyz / c.w * 0.5 + 0.5;
-        if (c.w <= 0.0 || s != clamp(s, 0.0, 1.0)) return 0.0;
-        float front = c.w - texelFetch(colortex4, ivec2(s.xy * vec2(viewWidth, viewHeight)), 0).a + 1.0;
-        return step(0.01 + c.w * 0.002, front) * step(front, 2.5); // much nearer things only stand in the way
-    }
-    // Lines that follow the shore at a slowly changing distance.
-    float shoreLines(vec3 at) {
-        float t = frameTimeCounter * WATER_SPEED * 1.6;
-        vec2 w = at.xz + cameraPosition.xz;
-        float sway = 0.5 + 0.5 * sin(t + noise2(w * 0.35) * 5.0);
-        float r = 0.14 + 0.20 * sway, near = 0.0, beyond = 0.0;
-        vec2 edge = gl_FragCoord.xy * pixel(); // land outside the picture is unknown
-        edge = smoothstep(0.02, 0.16, min(edge, 1.0 - edge));
-        vec2 o[8] = vec2[8](vec2(1, 0), vec2(-1, 0), vec2(0, 1), vec2(0, -1), vec2(0.7071), vec2(-0.7071), vec2(0.7071, -0.7071), vec2(-0.7071, 0.7071));
-        for (int i = 0; i < 8; i++) {
-            vec3 d = vec3(o[i].x, 0.0, o[i].y);
-            near = max(near, landAt(at + d * r - vec3(0.0, 0.08, 0.0)));
-            beyond = max(beyond, landAt(at + d * (r + 0.075) - vec3(0.0, 0.08, 0.0)));
-        }
-        return beyond * (1.0 - near) * edge.x * edge.y * (1.0 - smoothstep(30.0, 60.0, length(player)));
-    }
     // Follows the mirrored ray through the picture. a = 1 when it hit something.
     vec4 traceScene(vec3 origin, vec3 dir) {
         #if WATER_REFLECTION < 2
@@ -154,19 +120,13 @@
             #endif
             vec3 hue = body / max(max(body.r, body.g), max(body.b, 0.001));
             body *= light * 0.85;
-            float drawn = 0.0, tone = 1.0;
+            float tone = 1.0;
             if (abs(normal.y) > 0.5) {
                 // the side of a swell that faces the light is brighter, in flat tones
                 if (WATER_SWELL > 0.0) {
                     float lit = dot(-roll, normalize(lightDir().xz + 1e-4)) / WATER_SWELL;
                     tone = 0.78 + 0.22 * smoothstep(-0.075, -0.060, lit) + 0.35 * smoothstep(0.060, 0.075, lit);
                 }
-                #ifdef WATER_LINES
-                    drawn = drawnLines(w.xz) * 0.55;
-                #endif
-                #ifdef SHORE_LINE
-                    if (isEyeInWater == 0) drawn = max(drawn, shoreLines(player) * 0.80);
-                #endif
             }
             if (isEyeInWater == 1) {
                 alpha = 0.35;
@@ -188,7 +148,6 @@
 
             color *= tone;
             if (tone > 1.0) color += body * (tone - 1.0) * 0.6;
-            color = mix(color, light * mix(vec3(0.42), vec3(0.72), hue), drawn); alpha = mix(alpha, 1.0, drawn); // light lines, tinted by the water
 
             float fres = 0.03 + 0.97 * pow(1.0 - saturate(dot(-dir, outN)), 5.0);
             #if WATER_REFLECTION > 0

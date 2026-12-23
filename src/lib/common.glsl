@@ -22,7 +22,7 @@ const int colortex0Format = RGBA16F;        // scene, linear light
 const int colortex1Format = RGBA16;         // xy world normal, z sky light (for water: its colour filter), w material
 const int colortex2Format = RGBA32F;        // late entities, see lib/ink.glsl
 const int colortex3Format = R11F_G11F_B10F; // bloom source
-const int colortex4Format = RGBA16F;        // solid world before glass and water (a = 0 until it is ready, then 1 + distance)
+const int colortex4Format = RGBA16F;        // solid world before glass and water (a = 1 once it is ready)
 const int colortex5Format = RGBA16F;        // previous frame, for temporal anti-aliasing
 const int colortex6Format = R8;             // ambient occlusion
 const int colortex7Format = RGBA32F;        // glass, ice and slime: xy world normal, z colour, w depth; only for their outlines
