@@ -75,6 +75,7 @@ opt('CLOUD_SPEED', S, '1.00', rng(0, 4, .5), 'Cloud Speed', 'Only for Drawn clou
 opt('CUSTOM_CLOUDS', B, False, label='Custom Cloud Colour'); rgb('CLOUD', 255, 225, 240, 'clouds')
 opt('CLOUD_ALPHA', S, '0.90', rng(.1, 1, .1), 'Alpha')
 # --- water
+opt('WATER_STYLE', C, '0', ['0','1'], 'Water Style', 'Simple is plain clear water. Realistic has moving waves that mirror the sky and the land.', {'0':'Simple','1':'Realistic'})
 opt('WATER_COLOR', C, '1', ['0','1'], 'Water Colour', '', {'0':'From the Biome','1':'Custom'}); rgb('WATER', 15, 80, 165, 'water')
 opt('WATER_ALPHA', S, '0.65', rng(.05, 1, .05), 'Alpha', 'How solid the surface is.')
 opt('WATER_TEXTURE', B, False, label='Water Texture', tip='Shows the texture of your resource pack on water.')
@@ -82,8 +83,9 @@ opt('WATER_DENSITY', S, '1.00', rng(.25, 8, .25), 'Underwater Density', 'Fog whe
 opt('WATER_DENSITY_ABOVE', S, '0.25', rng(0, 4, .25), 'Abovewater Density', 'How fast deep water hides the ground.')
 opt('WATER_WAVES', B, True, label='Waves')
 opt('WATER_WAVE_HEIGHT', S, '0.50', rng(.1, 2, .1), 'Wave Height')
+opt('WATER_SWELL', S, '0.00', rng(0, 0.6, .1), 'Swell', 'Big rolling waves, height in blocks. 0 is off.')
 opt('WATER_SPEED', S, '0.50', rng(.1, 2, .1), 'Wave Speed')
-opt('WATER_REFLECTION', C, '0', ['0','1','2'], 'Reflections', '', {'0':'Off','1':'Sky','2':'Sky and World'})
+opt('WATER_REFLECTION', C, '0', ['0','1','2'], 'Reflections', 'For the Simple style. Realistic always reflects.', {'0':'Off','1':'Sky','2':'Sky and World'})
 opt('REFLECTION_STRENGTH', S, '1.00', rng(.1, 1, .1), 'Reflection Strength')
 opt('REFLECTION_STEPS', S, '16', ['10','16','24','32'], 'Reflection Quality')
 opt('WATER_REFRACTION', S, '0.00', rng(0, 2, .1), 'Refraction', 'Bends what is behind the water. 0 is off.')
@@ -122,10 +124,10 @@ SCREENS = {   # menu; "-" is an empty cell
  'SHADOW': 'SHADOWS ENTITY_SHADOWS shadowMapResolution shadowDistance SHADOW_QUALITY SHADOW_SOFTNESS WAVING_SHADOWS sunPathRotation',
  'SKY': 'STARS SQUARE_SUN NIGHT_BRIGHTNESS SUNSET_STRENGTH [CLOUDS_S] [SKYCOLOR]', 'SKYCOLOR': 'CUSTOM_SKY SKY_R SKY_G SKY_B',
  'CLOUDS_S': 'CLOUDS CLOUD_ALPHA CLOUD_AMOUNT CLOUD_SPEED CUSTOM_CLOUDS CLOUD_R CLOUD_G CLOUD_B',
- 'WATER_S': '[WCOLOR] [WAVES] [REFLECT] [UNDER] WATER_FOAM WATER_REFRACTION',
+ 'WATER_S': 'WATER_STYLE - [WCOLOR] [WAVES] [REFLECT] [UNDER] WATER_FOAM WATER_REFRACTION',
  'GLASS_S': 'GLASS_JOINED CLEAR_ICE GLASS_SHINE',
  'WCOLOR': 'WATER_COLOR WATER_TEXTURE WATER_R WATER_ALPHA WATER_G WATER_DENSITY_ABOVE WATER_B',
- 'WAVES': 'WATER_WAVES - WATER_WAVE_HEIGHT WATER_SPEED', 'REFLECT': 'WATER_REFLECTION - REFLECTION_STRENGTH REFLECTION_STEPS',
+ 'WAVES': 'WATER_WAVES WATER_SWELL WATER_WAVE_HEIGHT WATER_SPEED', 'REFLECT': 'WATER_REFLECTION - REFLECTION_STRENGTH REFLECTION_STEPS',
  'UNDER': 'WATER_DENSITY CAUSTICS UNDERWATER_REFRACTION - UNDERWATER_AMOUNT UNDERWATER_SPEED',
  'WIND': 'WAVING_PLANTS WAVING_LEAVES WAVE_AMOUNT WAVE_SPEED',
  'FOG_S': '[OFOG] [NFOG] [EFOG]', 'OFOG': 'WORLD_FOG HEIGHT_FOG FOG_STRENGTH CUSTOM_FOG FOG_R FOG_G FOG_B',
@@ -153,7 +155,8 @@ def settings():
     for n, (t, d, v, *_ ) in CONST.items():
         assert d in v; l.append('const %s %s = %s; //[%s]' % (t, n, d, ' '.join(v)))
     l += ['const float shadowDistanceRenderMul = 1.0;', 'const bool shadowHardwareFiltering = true;', 'const float centerDepthHalflife = 1.0;',
-          'const float ambientOcclusionLevel = 1.0;', 'const float eyeBrightnessHalflife = 6.0;', '#define CEL_INNER_ON 1', '#define WATER_REFRACTION_ON 1']
+          'const float ambientOcclusionLevel = 1.0;', 'const float eyeBrightnessHalflife = 6.0;', '#define CEL_INNER_ON 1', '#define WATER_REFRACTION_ON 1',
+          '#define WATER_MIRROR (WATER_STYLE == 1 ? 2 : WATER_REFLECTION) // the realistic style always reflects']
     return '\n'.join(l) + '\n'
 
 def properties():
