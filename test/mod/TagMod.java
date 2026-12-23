@@ -10,7 +10,7 @@ import net.irisshaders.iris.Iris;
 import java.nio.file.*;
 import java.util.*;
 // First line may be  world:<folder name>|<seed>|<normal or flat>  (default: a new flat world, seed 1).
-// A saved world with that name is opened as it is.  use:  right-clicks what the crosshair is on.
+// A saved world with that name is opened as it is.  use:  right-clicks what the crosshair is on.  debug:chunks or debug:hitboxes  switches those lines on.
 // plan.txt lines:  o:name|K=V,K=V   (V may be @min/@max/@flip)   c:file   spin:deg   gui:0|1   wait:   pack:zip
 public class TagMod implements ClientModInitializer {
   static int ticks=0,start=-1,idx=-1,next=0; static List<String> plan; static boolean creating=false,done=false; static float spin=0; static String shot=null; static int shotAt=0; static String pack; static String fps=null; static int fpsAt=0; public static long frames=0,f0=0,n0=0;
@@ -46,6 +46,7 @@ public class TagMod implements ClientModInitializer {
     else if(p.startsWith("f:")){ int i=p.indexOf('|'); if(i>=0) apply(p.substring(i+1)); fps=i<0?p.substring(2):p.substring(2,i); fpsAt=ticks+30; d=95; }
     else if(p.startsWith("c:")){ cmds(p.substring(2)); d=45; }
     else if(p.startsWith("use:")){ if(m.hitResult instanceof net.minecraft.world.phys.BlockHitResult h) m.gameMode.useItemOn(m.player, net.minecraft.world.InteractionHand.MAIN_HAND, h); d=25; }
+    else if(p.startsWith("debug:")){ var e=m.debugEntries; var k=p.endsWith("chunks")?net.minecraft.client.gui.components.debug.DebugScreenEntries.CHUNK_BORDERS:net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES; if(!e.isCurrentlyEnabled(k)) e.toggleStatus(k); log("debug "+e.getCurrentlyEnabled()); }
     else if(p.startsWith("spin:")){ spin=Float.parseFloat(p.substring(5)); }
     else if(p.startsWith("look:")){ var a=p.substring(5).split(" "); m.player.setYRot(Float.parseFloat(a[0])); m.player.setXRot(Float.parseFloat(a[1])); }
     else if(p.startsWith("gui:")){ if((m.gui.hud.isHidden())!=p.endsWith("0")) m.gui.hud.toggle(); }
