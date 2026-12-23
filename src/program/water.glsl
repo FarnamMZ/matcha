@@ -1,13 +1,13 @@
 // Water, glass, ice and other see-through blocks. Colours leave this program already multiplied by their opacity.
 #include "/lib/common.glsl"
+#include "/lib/wave.glsl"
 #ifdef VSH
-    #include "/lib/wave.glsl"
     in vec4 mc_Entity;
     in vec4 at_midBlock;
     in vec2 mc_midTexCoord;
     out vec2 uv, lm;
     out vec4 tint;
-    out vec3 player, normal;
+    out vec3 player, normal, still; // still: place without waves
     flat out float id;
     flat out vec2 middle; // of the texture
     void main() {
@@ -18,9 +18,14 @@
         middle = mc_midTexCoord;
         normal = normalize(mat3(gbufferModelViewInverse) * (gl_NormalMatrix * gl_Normal));
         player = toPlayer((gl_ModelViewMatrix * gl_Vertex).xyz);
+        still = player;
         #ifdef WATER_WAVES
             vec3 w = player + cameraPosition;
-            if (id == 10005.0 && fract(w.y + 0.001) > 0.05) player.y += (waterHeight(w.xz) - 0.6) * 0.05 * WATER_WAVE_HEIGHT;
+            if (id == 10005.0 && fract(w.y + 0.001) > 0.05) {
+                player.y += (waterHeight(w.xz) - 0.6) * 0.05 * WATER_WAVE_HEIGHT;
+                // mostly downwards: higher than the land beside it, the water would show its open edge
+                if (WATER_SWELL > 0.0) player.y += (waterSwell(w.xz).x * 0.5 - 0.5) * WATER_SWELL + 0.07 * min(WATER_SWELL * 5.0, 1.0);
+            }
         #endif
         gl_Position = jitter(gl_ProjectionMatrix * (gbufferModelView * vec4(player, 1.0)));
     }
@@ -29,7 +34,7 @@
     #include "/lib/fog.glsl"
     in vec2 uv, lm;
     in vec4 tint;
-    in vec3 player, normal;
+    in vec3 player, normal, still;
     flat in float id;
     flat in vec2 middle;
     /* RENDERTARGETS: 0,1,2,7,8 */
@@ -42,6 +47,40 @@
     float ripple(vec2 p) {
         float t = frameTimeCounter * WATER_SPEED;
         return noise2(p * 0.9 + vec2(t * 0.55, t * 0.3)) * 0.6 + noise2(p * 2.1 - vec2(t * 0.5, -t * 0.7)) * 0.4;
+    }
+    // Thin drawn curves that wander over the surface and break off here and there.
+    float drawnLines(vec2 p) {
+        float t = frameTimeCounter * WATER_SPEED;
+        vec2 q = p * vec2(0.30, 0.46) + vec2(noise2(p * 0.42 + t * 0.22), noise2(p * 0.42 + 31.0 - t * 0.18)) * 1.4;
+        float n = noise2(q + vec2(t * 0.16, -t * 0.10));
+        float d = abs(n - 0.5) / max(length(vec2(dFdx(n), dFdy(n))), 1e-4);      // distance from the curve in pixels
+        float wide = clamp(0.045 * viewHeight / max(length(player), 0.5), 0.8, 7.0); // about as thick as a pixel of a block
+        float broken = smoothstep(0.52, 0.60, noise2(p * 0.24 + vec2(-t * 0.12, t * 0.15) + 17.0));
+        return (1.0 - smoothstep(wide * 0.5, wide * 0.5 + 1.0, d)) * broken * (1.0 - smoothstep(35.0, 70.0, length(player)));
+    }
+    // Is there land at this place just under the surface? Looks at the finished solid world.
+    float landAt(vec3 at) {
+        vec4 c = gbufferProjection * (gbufferModelView * vec4(at, 1.0));
+        vec3 s = c.xyz / c.w * 0.5 + 0.5;
+        if (c.w <= 0.0 || s != clamp(s, 0.0, 1.0)) return 0.0;
+        float front = c.w - texelFetch(colortex4, ivec2(s.xy * vec2(viewWidth, viewHeight)), 0).a + 1.0;
+        return step(0.01 + c.w * 0.002, front) * step(front, 2.5); // much nearer things only stand in the way
+    }
+    // Lines that follow the shore at a slowly changing distance.
+    float shoreLines(vec3 at) {
+        float t = frameTimeCounter * WATER_SPEED * 1.6;
+        vec2 w = at.xz + cameraPosition.xz;
+        float sway = 0.5 + 0.5 * sin(t + noise2(w * 0.35) * 5.0);
+        float r = 0.14 + 0.20 * sway, near = 0.0, beyond = 0.0;
+        vec2 edge = gl_FragCoord.xy * pixel(); // land outside the picture is unknown
+        edge = smoothstep(0.02, 0.16, min(edge, 1.0 - edge));
+        vec2 o[8] = vec2[8](vec2(1, 0), vec2(-1, 0), vec2(0, 1), vec2(0, -1), vec2(0.7071), vec2(-0.7071), vec2(0.7071, -0.7071), vec2(-0.7071, 0.7071));
+        for (int i = 0; i < 8; i++) {
+            vec3 d = vec3(o[i].x, 0.0, o[i].y);
+            near = max(near, landAt(at + d * r - vec3(0.0, 0.08, 0.0)));
+            beyond = max(beyond, landAt(at + d * (r + 0.075) - vec3(0.0, 0.08, 0.0)));
+        }
+        return beyond * (1.0 - near) * edge.x * edge.y * (1.0 - smoothstep(30.0, 60.0, length(player)));
     }
     // Follows the mirrored ray through the picture. a = 1 when it hit something.
     vec4 traceScene(vec3 origin, vec3 dir) {
@@ -94,9 +133,11 @@
             #ifdef WATER_WAVES
                 float h = ripple(q), hx = ripple(q + vec2(0.12, 0.0)), hz = ripple(q + vec2(0.0, 0.12));
                 vec2 slope = vec2(h - hx, h - hz) * 1.1 * WATER_WAVE_HEIGHT;
+                vec2 roll = waterSwell(w.xz).yz * WATER_SWELL * 0.5;
+                slope -= roll;
                 slope *= 1.0 / (1.0 + length(player) * 0.03);
             #else
-                float h = 0.5; vec2 slope = vec2(0.0);
+                float h = 0.5; vec2 slope = vec2(0.0), roll = vec2(0.0);
             #endif
             if (abs(normal.y) > 0.5) outN = normalize(vec3(slope.x, n.y > 0.0 ? 1.0 : -1.0, slope.y));
 
@@ -113,6 +154,20 @@
             #endif
             vec3 hue = body / max(max(body.r, body.g), max(body.b, 0.001));
             body *= light * 0.85;
+            float drawn = 0.0, tone = 1.0;
+            if (abs(normal.y) > 0.5) {
+                // the side of a swell that faces the light is brighter, in flat tones
+                if (WATER_SWELL > 0.0) {
+                    float lit = dot(-roll, normalize(lightDir().xz + 1e-4)) / WATER_SWELL;
+                    tone = 0.78 + 0.22 * smoothstep(-0.075, -0.060, lit) + 0.35 * smoothstep(0.060, 0.075, lit);
+                }
+                #ifdef WATER_LINES
+                    drawn = drawnLines(w.xz) * 0.55;
+                #endif
+                #ifdef SHORE_LINE
+                    if (isEyeInWater == 0) drawn = max(drawn, shoreLines(player) * 0.80);
+                #endif
+            }
             if (isEyeInWater == 1) {
                 alpha = 0.35;
                 color = body * alpha;
@@ -121,7 +176,7 @@
                 // the light of the game, which loses one of its 15 levels per block of water: hardly any change at first,
                 // then a quick drop into the dark. This uses the real depth, so shallow water is also clear from the side.
                 // Falling and sloped water is a thin sheet, whatever is behind it.
-                float level = smoothstep(0.970, 0.995, abs(normalize(cross(dFdx(player), dFdy(player))).y));
+                float level = smoothstep(0.970, 0.995, abs(normalize(cross(dFdx(still), dFdy(still))).y));
                 float left = saturate(1.0 - thick * abs(dir.y) * level * WATER_DENSITY_ABOVE * 4.0 / 15.0);
                 left /= 4.0 - 3.0 * left;
                 left = mix(left, 1.0 - pow(1.0 - left, 4.0), 0.5);
@@ -130,6 +185,10 @@
                 alpha = 1.0 - through.g; // red and blue follow in late.glsl
                 filterData = packFilter(through);
             }
+
+            color *= tone;
+            if (tone > 1.0) color += body * (tone - 1.0) * 0.6;
+            color = mix(color, light * mix(vec3(0.42), vec3(0.72), hue), drawn); alpha = mix(alpha, 1.0, drawn); // light lines, tinted by the water
 
             float fres = 0.03 + 0.97 * pow(1.0 - saturate(dot(-dir, outN)), 5.0);
             #if WATER_REFLECTION > 0

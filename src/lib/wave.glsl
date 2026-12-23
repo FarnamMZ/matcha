@@ -26,3 +26,11 @@ float waterHeight(vec2 p) {
     float t = frameTimeCounter * 2.2 * WATER_SPEED;
     return sin(p.x * 0.8 + p.y * 0.45 + t) * 0.5 + sin(p.y * 1.15 - p.x * 0.3 + t * 1.3) * 0.5;
 }
+// Long rolling waves. x: height from -1 to 1, yz: slope of that height along x and z.
+vec3 waterSwell(vec2 p) {
+    float t = frameTimeCounter * 1.8 * WATER_SPEED;
+    vec2 a = vec2(0.40, 0.22), b = vec2(-0.26, 0.58), c = vec2(0.95, -0.52);
+    vec3 k = vec3(dot(p, a) + t, dot(p, b) + t * 1.25 + 1.7, dot(p, c) + t * 1.9 + 4.1);
+    vec3 w = vec3(0.50, 0.32, 0.18), s = sin(k) * w, d = cos(k) * w;
+    return vec3(s.x + s.y + s.z, a * d.x + b * d.y + c * d.z);
+}

@@ -82,6 +82,9 @@ opt('WATER_DENSITY', S, '1.00', rng(.25, 8, .25), 'Underwater Density', 'Fog whe
 opt('WATER_DENSITY_ABOVE', S, '0.25', rng(0, 4, .25), 'Abovewater Density', 'How fast deep water hides the ground.')
 opt('WATER_WAVES', B, True, label='Waves')
 opt('WATER_WAVE_HEIGHT', S, '0.50', rng(.1, 2, .1), 'Wave Height')
+opt('WATER_SWELL', S, '0.00', rng(0, 0.6, .1), 'Swell', 'Big rolling waves, height in blocks. 0 is off.')
+opt('WATER_LINES', B, False, label='Drawn Ripples', tip='Light cartoon lines that move over the water.')
+opt('SHORE_LINE', B, False, label='Shore Line', tip='A light line that moves along the shore.')
 opt('WATER_SPEED', S, '0.50', rng(.1, 2, .1), 'Wave Speed')
 opt('WATER_REFLECTION', C, '0', ['0','1','2'], 'Reflections', '', {'0':'Off','1':'Sky','2':'Sky and World'})
 opt('REFLECTION_STRENGTH', S, '1.00', rng(.1, 1, .1), 'Reflection Strength')
@@ -125,7 +128,7 @@ SCREENS = {   # menu; "-" is an empty cell
  'WATER_S': '[WCOLOR] [WAVES] [REFLECT] [UNDER] WATER_FOAM WATER_REFRACTION',
  'GLASS_S': 'GLASS_JOINED CLEAR_ICE GLASS_SHINE',
  'WCOLOR': 'WATER_COLOR WATER_TEXTURE WATER_R WATER_ALPHA WATER_G WATER_DENSITY_ABOVE WATER_B',
- 'WAVES': 'WATER_WAVES - WATER_WAVE_HEIGHT WATER_SPEED', 'REFLECT': 'WATER_REFLECTION - REFLECTION_STRENGTH REFLECTION_STEPS',
+ 'WAVES': 'WATER_WAVES WATER_SWELL WATER_WAVE_HEIGHT WATER_SPEED WATER_LINES SHORE_LINE', 'REFLECT': 'WATER_REFLECTION - REFLECTION_STRENGTH REFLECTION_STEPS',
  'UNDER': 'WATER_DENSITY CAUSTICS UNDERWATER_REFRACTION - UNDERWATER_AMOUNT UNDERWATER_SPEED',
  'WIND': 'WAVING_PLANTS WAVING_LEAVES WAVE_AMOUNT WAVE_SPEED',
  'FOG_S': '[OFOG] [NFOG] [EFOG]', 'OFOG': 'WORLD_FOG HEIGHT_FOG FOG_STRENGTH CUSTOM_FOG FOG_R FOG_G FOG_B',
