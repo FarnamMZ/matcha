@@ -180,7 +180,8 @@ GBUFFERS = {'gbuffers_terrain': ('lit', 'TERRAIN'), 'gbuffers_block': ('lit', ''
  'gbuffers_entities': ('lit', 'ENTITY'), 'gbuffers_entities_translucent': ('lit', 'ENTITY'), 'gbuffers_hand': ('lit', 'HAND'), 'gbuffers_hand_water': ('lit', 'HAND'),
  'gbuffers_textured_lit': ('lit', 'PARTICLE'), 'gbuffers_particles_translucent': ('lit', 'PARTICLE'), 'gbuffers_textured': ('simple', ''),
  'gbuffers_water': ('water', ''), 'gbuffers_clouds': ('clouds', ''), 'gbuffers_skybasic': ('nothing', ''), 'gbuffers_skytextured': ('nothing', ''),
- 'gbuffers_basic': ('simple', 'UNTEXTURED'), 'gbuffers_line': ('simple', 'UNTEXTURED SELECTION'), 'gbuffers_lightning': ('simple', 'UNTEXTURED BEAM'), 'gbuffers_beaconbeam': ('simple', 'BEAM'),
+ 'gbuffers_basic': ('simple', 'UNTEXTURED SELECTION'), # no gbuffers_line: with it Iris stops giving lines their width
+ 'gbuffers_lightning': ('simple', 'UNTEXTURED BEAM'), 'gbuffers_beaconbeam': ('simple', 'BEAM'),
  'gbuffers_armor_glint': ('simple', ''), 'gbuffers_spidereyes': ('simple', 'EYES'), 'gbuffers_damagedblock': ('simple', 'CRACKS'), 'gbuffers_weather': ('simple', 'WEATHER')}
 SCREEN = {'deferred': 'ssao', 'deferred1': 'world', 'composite': 'late', 'composite1': 'dof', 'composite2': 'taa', 'composite3': 'motionblur', 'composite4': 'glow', 'composite5': 'grade', 'final': 'final'}
 
