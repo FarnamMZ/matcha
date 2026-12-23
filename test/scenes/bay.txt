@@ -1,0 +1,22 @@
+effect clear @a
+kill @e[type=!player]
+fill -40 55 -12 40 59 60 minecraft:stone
+fill -40 60 -12 40 69 8 minecraft:sand
+fill -40 60 9 40 69 28 minecraft:sand
+fill -40 60 29 40 69 60 minecraft:sand
+fill -40 70 -12 40 78 28 minecraft:water
+fill -40 70 29 40 78 60 minecraft:water
+fill -40 79 -12 40 86 28 minecraft:air
+fill -40 79 29 40 86 60 minecraft:air
+fill -40 70 -12 40 78 3 minecraft:sand
+fill -14 70 4 -6 78 8 minecraft:sand
+fill 8 70 4 20 78 6 minecraft:sand
+fill -40 70 4 -24 78 40 minecraft:sand
+fill 4 70 14 8 79 18 minecraft:sand
+fill 5 70 15 7 80 17 minecraft:grass_block
+fill -2 70 10 -2 80 10 minecraft:oak_log
+fill -12 77 9 0 77 13 minecraft:sand
+fill -40 70 60 40 82 60 minecraft:grass_block
+time set 3000
+setblock 0 83 -1 minecraft:barrier
+tp @a 0.5 84 -0.5 0 22
