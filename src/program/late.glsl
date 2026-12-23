@@ -85,7 +85,7 @@ void main() {
             float d0 = texture(depthtex0, uv).x;
             float thick = viewDistance(texture(depthtex1, uv).x) - viewDistance(d0);
             vec3 n = unpackNormal(data.xy);
-            vec2 q = uv + (mat3(gbufferModelView) * vec3(n.x, 0.0, n.z)).xy * 0.22 * WATER_REFRACTION * saturate(thick) / (1.0 + viewDistance(d0) * 0.12);
+            vec2 q = uv + (mat3(gbufferModelView) * vec3(n.x, 0.0, n.z)).xy * 0.22 * (WATER_STYLE == 1 ? max(WATER_REFRACTION, 0.6) : WATER_REFRACTION) * saturate(thick) / (1.0 + viewDistance(d0) * 0.12);
             vec4 there = texelFetch(colortex1, ivec2(q * vec2(viewWidth, viewHeight)), 0);
             if (IS_MAT(there.w, MAT_WATER) && abs(there.z - packFilter(vec3(1.0))) > 0.00001) p = q; // never pull in the shore or something in front
         }
