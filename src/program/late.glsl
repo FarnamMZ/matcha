@@ -38,6 +38,45 @@ float inkEntities(out float dist) {
     return line * saturate(through) * (1.0 - smoothstep(CEL_DISTANCE * 0.5, CEL_DISTANCE, dist));
 }
 
+// Glass, ice and slime. A line where the shape ends, bends or changes colour; blocks that belong together share one outline.
+float inkGlass(out float dist) {
+    dist = far;
+    vec2 size = vec2(viewWidth, viewHeight), s = inkStep();
+    vec2 o[4] = vec2[4](vec2(s.x, 0.0), vec2(0.0, s.y), s * 0.75, vec2(s.x, -s.y) * 0.75);
+    vec4 g = texelFetch(colortex7, ivec2(gl_FragCoord.xy), 0), ga[4], gb[4];
+    float any = g.a;
+    for (int i = 0; i < 4; i++) {
+        ga[i] = texelFetch(colortex7, ivec2(clamp(uv + o[i], pixel(), 1.0 - pixel()) * size), 0);
+        gb[i] = texelFetch(colortex7, ivec2(clamp(uv - o[i], pixel(), 1.0 - pixel()) * size), 0);
+        any += ga[i].a + gb[i].a;
+    }
+    if (any == 0.0) return 0.0;
+    float own = texelFetch(depthtex0, ivec2(gl_FragCoord.xy), 0).x;
+    // the hand, text, or anything else in front of the glass
+    if (own < 0.56 || g.a > 0.0 && own < g.a - SAME || texelFetch(colortex2, ivec2(gl_FragCoord.xy), 0).r > 0.05) return 0.0;
+    float mid = invZ(own), nearest = mid, line = 0.0;
+    for (int i = 0; i < 4; i++) {
+        // depth of the glass itself where there is glass, so that things drawn over it get no line
+        float a = invZ(ga[i].a > 0.0 ? ga[i].a : textureLod(depthtex0, uv + o[i], 0.0).x), b = invZ(gb[i].a > 0.0 ? gb[i].a : textureLod(depthtex0, uv - o[i], 0.0).x);
+        if (g.a > 0.0) { // something else in front of the glass has a line of its own, or, like a grid of a mod, none
+            if (ga[i].a == 0.0 && a > mid) a = 2.0 * mid - b;
+            else if (gb[i].a == 0.0 && b > mid) b = 2.0 * mid - a;
+        }
+        // beside the glass only pixels behind it belong to its line
+        if (g.a > 0.0 || ga[i].a > 0.0 && a > mid || gb[i].a > 0.0 && b > mid) {
+            nearest = max(nearest, max(a, b));
+            float limit = jumpLimit(1.0 / max(mid, max(a, b)));
+            line = max(line, smoothstep(limit, limit * 1.6, jump(mid, a, b)));
+        }
+        if (g.a > 0.0 && ga[i].a > 0.0 && gb[i].a > 0.0) {
+            line = max(line, smoothstep(0.25, 0.5, 1.0 - dot(unpackNormal(ga[i].xy), unpackNormal(gb[i].xy))) * CEL_INNER);
+            line = max(line, step(0.02, abs(ga[i].z - gb[i].z)));
+        }
+    }
+    dist = 1.0 / nearest;
+    return line * (1.0 - smoothstep(CEL_DISTANCE * 0.5, CEL_DISTANCE, dist));
+}
+
 void main() {
     vec2 p = uv;
     #if WATER_REFRACTION_ON == 1
@@ -53,11 +92,18 @@ void main() {
     #endif
     vec3 c = texture(colortex0, p).rgb;
     vec4 water = texelFetch(colortex1, ivec2(p * vec2(viewWidth, viewHeight)), 0);
-    if (IS_MAT(water.w, MAT_WATER)) c *= unpackFilter(water.z);
+    if (IS_MAT(water.w, MAT_WATER)) {
+        vec3 front = texelFetch(colortex8, ivec2(p * vec2(viewWidth, viewHeight)), 0).rgb;
+        c = max(c - front, 0.0) * unpackFilter(water.z) + front;
+    }
     #ifdef CELSHADING
         float dist;
         float ink = inkEntities(dist);
         if (ink > 0.0) c = inkColor(c, ink * (1.0 - worldFog(worldDir(viewPos(uv, 0.9)) * dist).a));
+        #ifdef CEL_GLASS
+            ink = inkGlass(dist);
+            if (ink > 0.0) c = inkColor(c, ink * (1.0 - worldFog(worldDir(viewPos(uv, 0.9)) * dist).a));
+        #endif
     #endif
     #if defined SUN_RAYS && !defined NETHER && !defined END
         vec4 sp = gbufferProjection * vec4(shadowLightPosition, 1.0);

@@ -61,7 +61,7 @@ python test/optiontest.py report "$WORK" out         # CHECK = the option change
 
 Colours are linear until `grade.glsl`. Buffer formats and material ids are at the top of `src/lib/common.glsl`; the layout of `colortex2` is explained in `src/lib/ink.glsl`. `colortex1` and `colortex2` hold data, not colour, so blending for them is set per program in `src/shaders.properties`. Passes for switched-off effects are disabled there too.
 
-**Outlines are drawn in two places.** Blocks get theirs in `world.glsl`. Players, NPCs and mobs are drawn after that pass, so theirs come from `late.glsl`, using the depth and opacity `lit.glsl` stores in `colortex2`. Both use the edge finder in `ink.glsl`. `colortex2.a` tracks how much shows through glass or water in front.
+**Outlines are drawn in two places.** Blocks get theirs in `world.glsl`. Players, NPCs and mobs are drawn after that pass, so theirs come from `late.glsl`, using the depth and opacity `lit.glsl` stores in `colortex2`. Both use the edge finder in `ink.glsl`. `colortex2.a` tracks how much shows through glass or water in front. Glass, ice and slime are drawn after both, so `water.glsl` stores their shape in `colortex7` and `inkGlass` in `late.glsl` draws one line around each connected group.
 
 **Sky, light and fog share colours.** `sky.glsl` defines sun, moon and ambient light as well as the sky. `light.glsl` and `fog.glsl` build on it, so changing a night colour there also changes land, water, clouds and distant fog.
 
@@ -72,6 +72,7 @@ Colours are linear until `grade.glsl`. Buffer formats and material ids are at th
 - Name tags must stay readable, also through blocks. For see-through tags the colour is read from vertex attribute slot 2, because Iris 1.11 looks in the wrong slot.
 - In `lit.glsl`, `fwidth(uv)` must stay before `discard`, or mob edges turn bright and lose their outlines.
 - `SEPARATE_HARDWARE_SAMPLERS` removes the sun shadows.
+- No `gbuffers_line` program: with one, Iris stops giving lines their width, and chunk borders, hitboxes and the grids of mods vanish. `gbuffers_basic` draws them.
 - Outlines must also work through glass and on leaves.
 - Test with `SHADOW_QUALITY=2` and `AA=2` as well as the defaults; an outline bug once appeared only with the first.
 

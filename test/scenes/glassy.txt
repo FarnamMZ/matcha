@@ -1,0 +1,21 @@
+fill -24 79 -8 24 79 34 minecraft:stone
+fill -24 80 -8 24 95 34 minecraft:air
+fill -24 80 30 24 84 30 minecraft:oak_planks
+fill -12 80 8 -9 83 10 minecraft:glass
+fill -7 80 8 -5 82 9 minecraft:red_stained_glass
+fill -4 80 8 -2 82 9 minecraft:blue_stained_glass
+fill -1 80 8 1 82 9 minecraft:light_blue_stained_glass
+fill 3 80 8 6 83 10 minecraft:ice
+fill 8 80 8 9 81 9 minecraft:slime_block
+fill 11 80 8 12 81 9 minecraft:honey_block
+fill 14 80 8 16 82 9 minecraft:packed_ice
+fill -20 80 8 -15 82 8 minecraft:glass_pane[east=true,west=true]
+fill 6 79 -2 12 79 3 minecraft:water
+fill 6 78 -2 12 78 3 minecraft:sand
+kill @e[type=!player]
+summon pig -10 80 13 {NoAI:1b}
+summon mannequin 4.5 80 13 {NoGravity:1b,Rotation:[180f,0f]}
+summon cow -3 80 13 {NoAI:1b}
+summon mannequin -5 80 5 {NoGravity:1b,Rotation:[180f,0f]}
+time set 4000
+tp @a 0.5 82 -4 0 10

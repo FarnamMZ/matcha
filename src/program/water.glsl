@@ -4,15 +4,18 @@
     #include "/lib/wave.glsl"
     in vec4 mc_Entity;
     in vec4 at_midBlock;
+    in vec2 mc_midTexCoord;
     out vec2 uv, lm;
     out vec4 tint;
     out vec3 player, normal;
     flat out float id;
+    flat out vec2 middle; // of the texture
     void main() {
         uv = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
         lm = saturate(((gl_TextureMatrix[1] * gl_MultiTexCoord1).xy - 1.0 / 32.0) * 16.0 / 15.0);
         tint = gl_Color;
         id = mc_Entity.x;
+        middle = mc_midTexCoord;
         normal = normalize(mat3(gbufferModelViewInverse) * (gl_NormalMatrix * gl_Normal));
         player = toPlayer((gl_ModelViewMatrix * gl_Vertex).xyz);
         #ifdef WATER_WAVES
@@ -28,10 +31,13 @@
     in vec4 tint;
     in vec3 player, normal;
     flat in float id;
-    /* RENDERTARGETS: 0,1,2 */
+    flat in vec2 middle;
+    /* RENDERTARGETS: 0,1,2,7,8 */
     layout(location = 0) out vec4 outColor;
     layout(location = 1) out vec4 outData;
     layout(location = 2) out vec4 outMask;
+    layout(location = 3) out vec4 outGlass;
+    layout(location = 4) out vec4 outFront;
 
     float ripple(vec2 p) {
         float t = frameTimeCounter * WATER_SPEED;
@@ -151,12 +157,23 @@
                 color = mix(color, light * 0.85, foam * 0.85); alpha = mix(alpha, 1.0, foam * 0.85);
             }
         } else {
+            bool glass = id == 10008.0, ice = id == 10009.0;
+            #ifdef GLASS_JOINED
+                // one even colour from the middle of the texture, so blocks next to each other melt together
+                if (glass || ice) {
+                    tex = textureLod(gtexture, middle, glass ? 0.0 : 2.0);
+                    if (tex.a < 0.10) tex = vec4(0.85, 0.95, 1.0, 0.10); // clear glass
+                }
+            #endif
+            #ifdef CLEAR_ICE
+                if (ice) tex = vec4(mix(tex.rgb, vec3(0.62, 0.82, 1.0), 0.4), min(tex.a, 0.38));
+            #endif
             vec4 c = tex * vec4(tint.rgb, 1.0);
             alpha = c.a;
             if (alpha < 0.004) discard;
             color = toLinear(c.rgb) * light * alpha;
             #ifdef GLASS_SHINE
-                if (id == 10008.0 && isEyeInWater == 0) {
+                if ((glass || ice) && isEyeInWater == 0) {
                     float f = pow(1.0 - saturate(dot(-dir, n)), 3.0) * 0.55;
                     vec3 rd = reflect(dir, n);
                     color += skyGradient(rd) * f * lm.y * lm.y;
@@ -171,6 +188,9 @@
         outData = mat == MAT_WATER ? vec4(packNormal(outN), filterData, mat)
                 : alpha > 0.7 ? vec4(packNormal(vec3(0.0, 1.0, 0.0)), filterData, MAT_WATER) // the solid parts of glass: no filter
                 : vec4(0.0); // clear glass keeps what is stored
+        bool outlined = id == 10008.0 || id == 10009.0 || id == 10010.0;
+        outGlass = outlined ? vec4(packNormal(n), dot(textureLod(gtexture, middle, id == 10008.0 ? 0.0 : 2.0).rgb, vec3(0.21, 0.47, 0.32)), gl_FragCoord.z) : vec4(0.0);
+        outFront = mat == MAT_WATER ? vec4(0.0, 0.0, 0.0, 1.0) : outColor; // water starts it anew
         outMask = vec4(0.0, 0.0, 0.0, alpha); // only fades colortex2.a, see shaders.properties
     }
 #endif

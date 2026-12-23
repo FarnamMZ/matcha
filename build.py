@@ -15,6 +15,7 @@ opt('CELSHADING', B, True, label='Celshading', tip='Drawn outlines around blocks
 opt('CEL_THICKNESS', S, '1.25', ['0.50','0.75','1.00','1.25','1.50','2.00','2.50','3.00','4.00'], 'Outline Thickness', 'Higher is bolder. No FPS cost.')
 opt('CEL_STRENGTH', S, '1.00', rng(.1, 1, .1), 'Outline Strength', 'Lower lets the picture show through the line.')
 opt('CEL_INNER', S, '1.00', rng(0, 1, .1), 'Inner Edges', 'Lines where two sides of a block meet. 0 keeps only the outer shape.')
+opt('CEL_GLASS', B, True, label='Glass Outlines', tip='Also outlines glass, ice, slime and honey.')
 opt('CEL_COLORED', B, True, label='Coloured Outlines', tip='Lines take a dark tone of the block instead of plain black.')
 opt('CEL_DISTANCE', S, '160.0', ['32.0','64.0','96.0','128.0','160.0','224.0','320.0','512.0'], 'Outline Distance', 'Outlines fade out at this many blocks.')
 opt('WHITE_WORLD', B, False, label='White World', tip='Blocks lose their texture. Good for looking at light and lines.')
@@ -89,6 +90,8 @@ opt('WATER_REFRACTION', S, '0.00', rng(0, 2, .1), 'Refraction', 'Bends what is b
 opt('WATER_FOAM', S, '0.00', rng(0, 2, .25), 'Shore Foam', '0 is off.')
 opt('CAUSTICS', B, True, label='Light Patterns', tip='Moving light on the ground while you are under water.')
 opt('GLASS_SHINE', B, True, label='Glass Shine')
+opt('GLASS_JOINED', B, True, label='Joined Glass and Ice', tip='No borders between blocks: a group of the same glass or ice looks like one piece.')
+opt('CLEAR_ICE', B, True, label='See-Through Ice', tip='Ice you can look through like glass. Not for packed and blue ice.')
 opt('UNDERWATER_REFRACTION', B, True, label='Underwater Wobble')
 opt('UNDERWATER_AMOUNT', S, '0.50', rng(.25, 3, .25), 'Wobble Amount')
 opt('UNDERWATER_SPEED', S, '1.00', rng(0, 3, .25), 'Wobble Speed')
@@ -112,14 +115,15 @@ CONST = {'shadowMapResolution': ('int', '2048', ['1024','1536','2048','3072','40
          'sunPathRotation': ('float', '-30.0', [str(i) + '.0' for i in range(-60, 61, 10)], 'Sun Angle', 'Tilts the path of the sun, so shadows are not straight.')}
 
 SCREENS = {   # menu; "-" is an empty cell
- '': '<profile> - [OUTLINES] [LIGHT] [SHADOW] [SKY] [WATER_S] [WIND] [FOG_S] [EFFECTS] [COLOR] [WORLD]',
- 'OUTLINES': 'CELSHADING CEL_COLORED CEL_THICKNESS CEL_STRENGTH CEL_INNER CEL_DISTANCE WHITE_WORLD',
+ '': '<profile> - [OUTLINES] [LIGHT] [SHADOW] [SKY] [WATER_S] [GLASS_S] [WIND] [FOG_S] [EFFECTS] [COLOR] [WORLD]',
+ 'OUTLINES': 'CELSHADING CEL_COLORED CEL_THICKNESS CEL_STRENGTH CEL_INNER CEL_DISTANCE CEL_GLASS WHITE_WORLD',
  'LIGHT': 'LIGHT_BANDS HAND_LIGHT SUN_STRENGTH AMBIENT_STRENGTH CAVE_LIGHT GLOW_STRENGTH TORCH_STRENGTH TORCH_WARMTH [AO] [EYE]',
  'AO': 'SSAO VANILLA_AO AO_AMOUNT AO_SAMPLES', 'EYE': 'NIGHT_EYE NIGHT_EYE_AMOUNT',
  'SHADOW': 'SHADOWS ENTITY_SHADOWS shadowMapResolution shadowDistance SHADOW_QUALITY SHADOW_SOFTNESS WAVING_SHADOWS sunPathRotation',
  'SKY': 'STARS SQUARE_SUN NIGHT_BRIGHTNESS SUNSET_STRENGTH [CLOUDS_S] [SKYCOLOR]', 'SKYCOLOR': 'CUSTOM_SKY SKY_R SKY_G SKY_B',
  'CLOUDS_S': 'CLOUDS CLOUD_ALPHA CLOUD_AMOUNT CLOUD_SPEED CUSTOM_CLOUDS CLOUD_R CLOUD_G CLOUD_B',
- 'WATER_S': '[WCOLOR] [WAVES] [REFLECT] [UNDER] WATER_FOAM WATER_REFRACTION GLASS_SHINE',
+ 'WATER_S': '[WCOLOR] [WAVES] [REFLECT] [UNDER] WATER_FOAM WATER_REFRACTION',
+ 'GLASS_S': 'GLASS_JOINED CLEAR_ICE GLASS_SHINE',
  'WCOLOR': 'WATER_COLOR WATER_TEXTURE WATER_R WATER_ALPHA WATER_G WATER_DENSITY_ABOVE WATER_B',
  'WAVES': 'WATER_WAVES - WATER_WAVE_HEIGHT WATER_SPEED', 'REFLECT': 'WATER_REFLECTION - REFLECTION_STRENGTH REFLECTION_STEPS',
  'UNDER': 'WATER_DENSITY CAUSTICS UNDERWATER_REFRACTION - UNDERWATER_AMOUNT UNDERWATER_SPEED',
@@ -131,7 +135,7 @@ SCREENS = {   # menu; "-" is an empty cell
  'COLOR': 'TONEMAP SWIZZLE EXPOSURE WARMTH CONTRAST SATURATION VIBRANCE [MONO_S]', 'MONO_S': 'MONO MONO_A MONO_R MONO_G MONO_B',
  'WORLD': '[HEAT] [BOX]', 'HEAT': 'NETHER_HEAT - HEAT_AMOUNT HEAT_SPEED', 'BOX': 'CUSTOM_BOX BOX_R BOX_G BOX_B'}
 SCREEN_NAMES = dict(OUTLINES='Outlines', LIGHT='Light', AO='Ambient Occlusion', EYE='Night Eye', SHADOW='Shadows', SKY='Sky', SKYCOLOR='Sky Colour', CLOUDS_S='Clouds',
- WATER_S='Water', WCOLOR='Water Colour', WAVES='Waves', REFLECT='Reflections', UNDER='Under Water', WIND='Waving Blocks', FOG_S='Fog', OFOG='Overworld Fog', NFOG='Nether Fog',
+ WATER_S='Water', GLASS_S='Glass and Ice', WCOLOR='Water Colour', WAVES='Waves', REFLECT='Reflections', UNDER='Under Water', WIND='Waving Blocks', FOG_S='Fog', OFOG='Overworld Fog', NFOG='Nether Fog',
  EFOG='End Fog', EFFECTS='Effects', DOF='Depth of Field', MBLUR='Motion Blur', GRAIN='Film Grain', COLOR='Colour', MONO_S='Monochrome', WORLD='World', HEAT='Nether Heat', BOX='Selection Box')
 PROFILES = {
  'LOW': '!SHADOWS !ENTITY_SHADOWS !SSAO !SUN_RAYS BLOOM AA:1 shadowMapResolution:1024 shadowDistance:64.0 SHADOW_QUALITY:0 AO_SAMPLES:8 REFLECTION_STEPS:10',

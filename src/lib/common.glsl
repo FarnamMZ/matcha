@@ -2,7 +2,7 @@
 #include "/lib/settings.glsl"
 
 uniform sampler2D gtexture, lightmap, noisetex;
-uniform sampler2D colortex0, colortex1, colortex2, colortex3, colortex4, colortex5, colortex6;
+uniform sampler2D colortex0, colortex1, colortex2, colortex3, colortex4, colortex5, colortex6, colortex7, colortex8;
 uniform sampler2D depthtex0, depthtex1;
 uniform sampler2DShadow shadowtex0;
 uniform mat4 gbufferProjection, gbufferProjectionInverse, gbufferPreviousProjection;
@@ -25,12 +25,16 @@ const int colortex3Format = R11F_G11F_B10F; // bloom source
 const int colortex4Format = RGBA16F;        // solid world before glass and water (a = 1 once it is ready)
 const int colortex5Format = RGBA16F;        // previous frame, for temporal anti-aliasing
 const int colortex6Format = R8;             // ambient occlusion
+const int colortex7Format = RGBA32F;        // glass, ice and slime: xy world normal, z colour, w depth; only for their outlines
+const int colortex8Format = RGBA16F;        // light added by glass in front of water, which the water must not filter
 */
 const bool colortex5Clear = false;
 const vec4 colortex0ClearColor = vec4(0.0, 0.0, 0.0, 1.0);
 const vec4 colortex1ClearColor = vec4(0.0, 0.0, 0.0, 0.0); // the default is white, which would mean water
 const vec4 colortex2ClearColor = vec4(0.0, 0.0, 0.0, 1.0);
 const vec4 colortex4ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
+const vec4 colortex8ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
+const vec4 colortex7ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
 const vec4 colortex6ClearColor = vec4(1.0, 1.0, 1.0, 1.0);
 
 // materials stored in colortex1.w
