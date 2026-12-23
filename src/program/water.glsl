@@ -50,7 +50,7 @@
     }
     // Follows the mirrored ray through the picture. a = 1 when it hit something.
     vec4 traceScene(vec3 origin, vec3 dir) {
-        #if WATER_REFLECTION < 2
+        #if WATER_MIRROR < 2
             return vec4(0.0);
         #else
             float len = 0.35, dither = screenNoise(gl_FragCoord.xy + float(frameCounter % 8) * (AA == 2 ? 5.588 : 0.0));
@@ -73,7 +73,7 @@
                             s = c.xyz / c.w * 0.5 + 0.5;
                             if (textureLod(depthtex1, s.xy, 0.0).x < s.z) hi = m; else lo = m;
                         }
-                        vec2 e = smoothstep(0.0, 0.10, s.xy) * smoothstep(0.0, 0.10, 1.0 - s.xy);
+                        vec2 e = smoothstep(vec2(0.0), vec2(WATER_STYLE == 1 ? 0.03 : 0.10, 0.10), s.xy) * smoothstep(vec2(0.0), vec2(WATER_STYLE == 1 ? 0.03 : 0.10, 0.10), 1.0 - s.xy);
                         return vec4(textureLod(colortex4, s.xy, 0.0).rgb, e.x * e.y);
                     }
                 }
@@ -100,6 +100,11 @@
                 float h = ripple(q), hx = ripple(q + vec2(0.12, 0.0)), hz = ripple(q + vec2(0.0, 0.12));
                 vec2 slope = vec2(h - hx, h - hz) * 1.1 * WATER_WAVE_HEIGHT;
                 vec2 roll = waterSwell(w.xz).yz * WATER_SWELL * 0.5;
+                #if WATER_STYLE == 1
+                    float far0 = length(player), e = 0.10 + far0 * 0.004;
+                    h = realWaves(q, far0);
+                    slope = vec2(h - realWaves(q + vec2(e, 0.0), far0), h - realWaves(q + vec2(0.0, e), far0)) / e * 0.85 * WATER_WAVE_HEIGHT / (1.0 + far0 * 0.010);
+                #endif
                 slope -= roll;
                 slope *= 1.0 / (1.0 + length(player) * 0.03);
             #else
@@ -123,7 +128,7 @@
             float tone = 1.0;
             if (abs(normal.y) > 0.5) {
                 // the side of a swell that faces the light is brighter, in flat tones
-                if (WATER_SWELL > 0.0) {
+                if (WATER_SWELL > 0.0 && WATER_STYLE == 0) {
                     float lit = dot(-roll, normalize(lightDir().xz + 1e-4)) / WATER_SWELL;
                     tone = 0.78 + 0.22 * smoothstep(-0.075, -0.060, lit) + 0.35 * smoothstep(0.060, 0.075, lit);
                 }
@@ -150,22 +155,41 @@
             if (tone > 1.0) color += body * (tone - 1.0) * 0.6;
 
             float fres = 0.03 + 0.97 * pow(1.0 - saturate(dot(-dir, outN)), 5.0);
-            #if WATER_REFLECTION > 0
+            #if WATER_MIRROR > 0
             if (isEyeInWater == 0) {
                 vec3 rd = reflect(dir, outN);
                 rd.y = abs(rd.y);
-                vec3 sky = fullSky(rd, false) * smoothstep(0.35, 0.95, lm.y);
+                #if WATER_STYLE == 1
+                    // waves show us sky from higher up than a flat mirror would, so the far water stays blue
+                    vec3 up = normalize(vec3(rd.x, rd.y * 1.7 + 0.10, rd.z));
+                    float k = mix(0.14, 0.90, pow(1.0 - saturate(dot(-dir, outN)), 3.6));
+                    color *= 0.80;
+                #else
+                    vec3 up = rd;
+                    float k = saturate(fres * 1.1 + 0.05);
+                #endif
+                k *= REFLECTION_STRENGTH;
+                vec3 sky = fullSky(up, false) * smoothstep(0.35, 0.95, lm.y);
                 #if defined NETHER || defined END
-                    sky = skyGradient(rd);
+                    sky = skyGradient(up);
+                #endif
+                #if WATER_STYLE == 1
+                    sky *= mix(vec3(1.0), vec3(0.60, 0.81, 1.0), dayAmount(sunDir().y)); // by day the water swallows red here too
                 #endif
                 vec4 hit = traceScene((gbufferModelView * vec4(player, 1.0)).xyz, normalize(mat3(gbufferModelView) * rd));
-                float k = saturate(fres * 1.1 + 0.05) * REFLECTION_STRENGTH;
                 color = mix(color, mix(sky, hit.rgb, hit.a), k);
                 alpha = mix(alpha, 1.0, k);
-                // sun glints
                 #if !defined NETHER && !defined END
-                    float g = pow(saturate(dot(rd, lightDir())), 180.0);
-                    color += directLight() * smoothstep(0.30, 0.45, g) * smoothstep(0.85, 0.95, lm.y) * 1.6;
+                    #if WATER_STYLE == 1
+                        // a soft shimmer under the sun and moon, broken up by the waves; never a hard white patch
+                        vec3 L = lightDir(), n2 = normalize(vec3(outN.x * 2.2, outN.y, outN.z * 2.2));
+                        float core = pow(saturate(dot(rd, L)), 180.0), sparks = pow(saturate(dot(reflect(dir, n2), L)), 500.0);
+                        float g = core * 0.45 + sparks * 0.55;
+                        color += directLight() * g * (1.0 - hit.a) * smoothstep(0.85, 0.95, lm.y) * 1.5;
+                    #else
+                        float g = pow(saturate(dot(rd, lightDir())), 180.0);
+                        color += directLight() * smoothstep(0.30, 0.45, g) * smoothstep(0.85, 0.95, lm.y) * 1.6;
+                    #endif
                 #endif
             }
             #endif

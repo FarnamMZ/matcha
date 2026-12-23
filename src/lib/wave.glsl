@@ -26,6 +26,22 @@ float waterHeight(vec2 p) {
     float t = frameTimeCounter * 2.2 * WATER_SPEED;
     return sin(p.x * 0.8 + p.y * 0.45 + t) * 0.5 + sin(p.y * 1.15 - p.x * 0.3 + t * 1.3) * 0.5;
 }
+// Surface of realistic water: four layers of waves, stretched across the wind, each smaller and faster than the one before.
+float smoothNoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); // rounder than noise2, so that mirrored light has no kinks
+    return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x), mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y);
+}
+float realWaves(vec2 p, float dist) {
+    float t = frameTimeCounter * WATER_SPEED;
+    mat2 a = mat2(0.80, 0.60, -0.60, 0.80), b = mat2(0.96, -0.28, 0.28, 0.96);
+    float h = smoothNoise(a * p * vec2(0.11, 0.30) + vec2(t * 0.10, t * 0.42)) * 1.00;
+    h += smoothNoise(b * p * vec2(0.27, 0.70) + vec2(-t * 0.18, t * 0.70) + 7.0) * 0.42;
+    // small ones would only flicker far away
+    h += smoothNoise(a * p * vec2(0.80, 1.75) + vec2(t * 0.35, -t * 1.05) + 19.0) * 0.13 * (1.0 - smoothstep(20.0, 80.0, dist));
+    h += smoothNoise(b * p * vec2(2.30, 4.40) + vec2(t * 0.6, t * 1.9) + 43.0) * 0.030 * (1.0 - smoothstep(6.0, 28.0, dist));
+    return h;
+}
 // Long rolling waves. x: height from -1 to 1, yz: slope of that height along x and z.
 vec3 waterSwell(vec2 p) {
     float t = frameTimeCounter * 1.8 * WATER_SPEED;
