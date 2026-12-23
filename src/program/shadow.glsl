@@ -4,7 +4,6 @@
     uniform mat4 shadowModelViewInverse;
     in vec4 mc_Entity;
     in vec4 at_midBlock;
-    in vec2 mc_midTexCoord;
     out vec2 uv;
     out float alpha;
     void main() {
@@ -15,7 +14,7 @@
             if (mc_Entity.x > 10000.0) {
                 float sky = saturate((gl_TextureMatrix[1] * gl_MultiTexCoord1).y);
                 vec3 p = (shadowModelViewInverse * view).xyz;
-                view = shadowModelView * vec4(wavePosition(p, mc_Entity.x, at_midBlock.xyz / 64.0, uv.y < mc_midTexCoord.y, sky), 1.0);
+                view = shadowModelView * vec4(wavePosition(p, mc_Entity.x, at_midBlock.xyz / 64.0, sky), 1.0);
             }
         #endif
         vec4 clip = gl_ProjectionMatrix * view;
