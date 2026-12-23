@@ -4,7 +4,6 @@
     #include "/lib/wave.glsl"
     in vec4 mc_Entity;
     in vec4 at_midBlock;
-    in vec2 mc_midTexCoord;
     #ifdef ENTITY
         // See-through name tags have no light or normal, and Iris 1.11 looks for their colour in the wrong slot.
         layout(location = 2) in vec4 slotTwo;
@@ -27,7 +26,7 @@
         #ifdef TERRAIN
             id = mc_Entity.x;
             glow = at_midBlock.w / 15.0;
-            player = wavePosition(player, id, at_midBlock.xyz / 64.0, uv.y < mc_midTexCoord.y, lm.y);
+            player = wavePosition(player, id, at_midBlock.xyz / 64.0, lm.y);
             gl_Position = jitter(gl_ProjectionMatrix * (gbufferModelView * vec4(player, 1.0)));
         #else
             gl_Position = jitter(ftransform());

@@ -1,0 +1,7 @@
+locate structure minecraft:village_plains
+locate structure minecraft:village_desert
+locate biome minecraft:beach
+locate biome minecraft:deep_ocean
+locate biome minecraft:cherry_grove
+locate biome minecraft:snowy_slopes
+locate biome minecraft:lush_caves

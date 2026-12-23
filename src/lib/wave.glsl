@@ -4,16 +4,17 @@ vec3 windOffset(vec3 w) {
     float gust = 0.55 + 0.45 * sin(t * 0.31 + w.x * 0.07 + w.z * 0.05);
     float x = sin(t + w.x * 0.9 + w.z * 0.5) + 0.4 * sin(t * 2.3 + w.z * 1.7);
     float z = sin(t * 0.8 + w.z * 0.8 - w.x * 0.4) + 0.3 * sin(t * 1.9 + w.x * 1.3);
-    return vec3(x, 0.0, z) * gust * 0.075 * WAVE_AMOUNT;
+    return vec3(x, 0.0, z) * gust * 0.125 * WAVE_AMOUNT;
 }
-// id: block.properties number, mid: offset from this corner to the middle of the block in blocks, top: corner of the upper texture edge
-vec3 wavePosition(vec3 player, float id, vec3 mid, bool top, float skyLight) {
+// id: block.properties number, mid: offset from this corner to the middle of the block in blocks
+vec3 wavePosition(vec3 player, float id, vec3 mid, float skyLight) {
     vec3 w = player + cameraPosition;
     float calm = 0.15 + 0.85 * smoothstep(0.2, 0.9, skyLight);
+    float height = clamp(0.5 - mid.y, 0.0, 1.0); // 0 at the foot of the block: plants bend and stay on the ground, whatever their model
     #ifdef WAVING_PLANTS
-        if (id == 10001.0 && top) return player + windOffset(w) * calm;
-        if (id == 10002.0 && top) return player + windOffset(w) * calm * 0.7;
-        if (id == 10003.0) return player + windOffset(w) * calm * (top ? 1.5 : 0.7);
+        if (id == 10001.0) return player + windOffset(w) * calm * height;
+        if (id == 10002.0) return player + windOffset(w) * calm * height * 0.7;
+        if (id == 10003.0) return player + windOffset(w) * calm * (0.7 + 0.8 * height);
         if (id == 10007.0) return player + windOffset(w) * calm * 0.35;
     #endif
     #ifdef WAVING_LEAVES

@@ -1,0 +1,13 @@
+fill -20 78 -6 20 78 30 minecraft:stone
+fill -20 79 -6 20 79 30 minecraft:farmland[moisture=7]
+fill -20 80 -6 20 90 30 minecraft:air
+fill -20 80 2 -13 80 20 minecraft:wheat[age=7]
+fill -11 80 2 -5 80 20 minecraft:carrots[age=7]
+fill 0 79 -6 0 79 30 minecraft:stone
+fill 3 80 2 8 80 20 minecraft:potatoes[age=7]
+fill 10 79 2 18 79 20 minecraft:soul_sand
+fill 10 80 2 13 80 20 minecraft:nether_wart[age=3]
+fill -4 80 8 -2 83 9 minecraft:oak_leaves[persistent=true]
+fill 1 80 8 2 83 9 minecraft:cherry_leaves[persistent=true]
+time set 3000
+tp @a 0.5 80 -2 0 12

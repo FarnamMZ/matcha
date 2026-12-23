@@ -9,6 +9,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.irisshaders.iris.Iris;
 import java.nio.file.*;
 import java.util.*;
+// First line may be  world:<folder name>|<seed>|<normal or flat>  (default: a new flat world, seed 1).
+// A saved world with that name is opened as it is.  use:  right-clicks what the crosshair is on.  debug:chunks or debug:hitboxes  switches those lines on.
 // plan.txt lines:  o:name|K=V,K=V   (V may be @min/@max/@flip)   c:file   spin:deg   gui:0|1   wait:   pack:zip
 public class TagMod implements ClientModInitializer {
   static int ticks=0,start=-1,idx=-1,next=0; static List<String> plan; static boolean creating=false,done=false; static float spin=0; static String shot=null; static int shotAt=0; static String pack; static String fps=null; static int fpsAt=0; public static long frames=0,f0=0,n0=0;
@@ -28,7 +30,9 @@ public class TagMod implements ClientModInitializer {
   static void t() throws Exception { Minecraft m=Minecraft.getInstance(); ticks++; if(done) return;
     if(ticks>12000){ log("timeout"); done=true; m.stop(); return; }
     if(m.level==null||m.player==null){ if(!creating && ticks>40){ creating=true;
-        m.createWorldOpenFlows().createFreshLevel("t"+System.currentTimeMillis(), new LevelSettings("t",GameType.CREATIVE,new LevelSettings.DifficultySettings(Difficulty.PEACEFUL,false,false),true,WorldDataConfiguration.DEFAULT), new WorldOptions(1L,false,false), r->r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), null); } return; }
+        String[] w={"t"+System.currentTimeMillis(),"1","flat"}; if(plan.get(0).startsWith("world:")){ w=plan.get(0).substring(6).split("[|]"); idx=0; } final boolean flat=w[2].equals("flat");
+        if(m.getLevelSource().levelExists(w[0])) m.createWorldOpenFlows().openWorld(w[0], ()->{}); else
+        m.createWorldOpenFlows().createFreshLevel(w[0], new LevelSettings(w[0].startsWith("t1")?"t":w[0],GameType.CREATIVE,new LevelSettings.DifficultySettings(Difficulty.PEACEFUL,false,false),true,WorldDataConfiguration.DEFAULT), new WorldOptions(Long.parseLong(w[1]),!flat,false), r->r.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(flat?WorldPresets.FLAT:WorldPresets.NORMAL).value().createWorldDimensions(), null); } return; }
     if(spin!=0){ m.player.getAbilities().flying=true; m.player.setDeltaMovement(spin,0,0); }
     if(start<0){ start=ticks; next=ticks+20; return; }
     if(shot!=null && ticks>=shotAt){ final String n=shot; shot=null; Screenshot.grab(new java.io.File("."), n+".png", m.gameRenderer.mainRenderTarget(), 1, c->{}); }
@@ -41,6 +45,8 @@ public class TagMod implements ClientModInitializer {
     else if(p.startsWith("s:")){ shot=p.substring(2); shotAt=ticks+6; d=8; }
     else if(p.startsWith("f:")){ int i=p.indexOf('|'); if(i>=0) apply(p.substring(i+1)); fps=i<0?p.substring(2):p.substring(2,i); fpsAt=ticks+30; d=95; }
     else if(p.startsWith("c:")){ cmds(p.substring(2)); d=45; }
+    else if(p.startsWith("use:")){ if(m.hitResult instanceof net.minecraft.world.phys.BlockHitResult h) m.gameMode.useItemOn(m.player, net.minecraft.world.InteractionHand.MAIN_HAND, h); d=25; }
+    else if(p.startsWith("debug:")){ var e=m.debugEntries; var k=p.endsWith("chunks")?net.minecraft.client.gui.components.debug.DebugScreenEntries.CHUNK_BORDERS:net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES; if(!e.isCurrentlyEnabled(k)) e.toggleStatus(k); log("debug "+e.getCurrentlyEnabled()); }
     else if(p.startsWith("spin:")){ spin=Float.parseFloat(p.substring(5)); }
     else if(p.startsWith("look:")){ var a=p.substring(5).split(" "); m.player.setYRot(Float.parseFloat(a[0])); m.player.setXRot(Float.parseFloat(a[1])); }
     else if(p.startsWith("gui:")){ if((m.gui.hud.isHidden())!=p.endsWith("0")) m.gui.hud.toggle(); }
