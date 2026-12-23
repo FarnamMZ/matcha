@@ -94,7 +94,7 @@ opt('UNDERWATER_AMOUNT', S, '0.50', rng(.25, 3, .25), 'Wobble Amount')
 opt('UNDERWATER_SPEED', S, '1.00', rng(0, 3, .25), 'Wobble Speed')
 # --- wind
 opt('WAVING_PLANTS', B, True, label='Waving Plants'); opt('WAVING_LEAVES', B, True, label='Waving Leaves')
-opt('WAVE_SPEED', S, '0.50', rng(.1, 2, .1), 'Wind Speed'); opt('WAVE_AMOUNT', S, '0.80', rng(.1, 2, .1), 'Wind Strength')
+opt('WAVE_SPEED', S, '0.80', rng(.1, 2, .1), 'Wind Speed'); opt('WAVE_AMOUNT', S, '1.00', rng(.1, 2, .1), 'Wind Strength')
 # --- world
 opt('WORLD_FOG', B, True, label='Fog'); opt('FOG_STRENGTH', S, '1.00', rng(.1, 5, .1), 'Strength')
 opt('HEIGHT_FOG', B, True, label='Height Based Fog', tip='A little mist in low places.')
