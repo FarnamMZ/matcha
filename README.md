@@ -10,7 +10,7 @@
 |---|---|
 | ![The village with plain Minecraft graphics](docs/shader-off.jpg) | ![The same village with Matcha](docs/shader-on.jpg) |
 
-All pictures are taken in the game with Matcha 1.5.0, the Ultra profile and Minecraft's own textures. Where another option was changed, the caption says so.
+All pictures are taken in the game with the Ultra profile and Minecraft's own textures. Where another option was changed, the caption says so.
 
 ## What it does
 
@@ -90,7 +90,7 @@ Open Video Settings > Shader Packs > Shader Pack Settings. Point at an option to
 3. Put it in the `shaderpacks` folder of your game.
 4. In the game, open Video Settings > Shader Packs and pick Matcha.
 
-**Updating?** To keep your settings, give the old settings file the new name: for example `Matcha-1.4.0.zip.txt` becomes `Matcha-1.5.0.zip.txt`.
+**Updating?** To keep your settings, give the old settings file the new name: for example `Matcha-1.5.0.zip.txt` becomes `Matcha-1.6.0.zip.txt`.
 
 ## Speed
 
