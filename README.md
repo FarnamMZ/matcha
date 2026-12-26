@@ -36,7 +36,7 @@ The night sky is nearly black and full of stars, and torches and lanterns stand 
 |---|---|
 | ![A lake with calm, clear blue water](docs/water-simple.jpg) | ![The same lake with waves that mirror the hills and clouds](docs/water-realistic.jpg) |
 
-You can see the ground in shallow water, and it gets darker with depth. Under water, light patterns move over the sand.
+You can see the ground in shallow water, and it gets darker with depth. The colour follows the biome: blue in most places, murky green in swamps. Under water, light patterns move over the sand.
 
 | From above | Under water |
 |---|---|

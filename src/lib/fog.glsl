@@ -3,7 +3,9 @@ vec3 waterBody() {
     float light = max(max(eyeBrightnessSmooth.y, eyeBrightnessSmooth.x * 0.5) / 240.0, 0.12);
     vec3 c = rgb255(WATER_R, WATER_G, WATER_B);
     #if WATER_COLOR == 0
-        c = mix(c, toLinear(fogColor), 0.6);
+        // the game only tells the colour of its underwater fog here: strongly blue, or a dull brown green in swamps
+        float murky = 1.0 - smoothstep(1.1, 2.0, fogColor.b / max(max(fogColor.r, fogColor.g), 0.002));
+        c = mix(c, waterColor(vec3(0.38, 0.48, 0.39)), murky);
     #endif
     return c * light * (luma(ambientLight()) * 1.9 + 0.02);
 }

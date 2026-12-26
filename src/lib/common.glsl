@@ -90,6 +90,12 @@ vec3 unpackNormal(vec2 e) {
     return normalize(n);
 }
 
+// Colour of water from the tint of its biome: blue in most, a murky grey green in swamps. A clean version of the tint, not fully
+// saturated: the tint alone is violet in blue water and yellow in swamps, because the game expects a texture to darken it.
+vec3 waterColor(vec3 tint) {
+    vec3 c = toLinear(tint * vec3(0.16, 0.64, 0.72));
+    return mix(vec3(luma(c)), c, 0.92);
+}
 // Colour filter of water: red and blue compared to green, in one number. Blending has a single opacity for all colours, so
 // water.glsl blends with the opacity for green and late.glsl multiplies by this afterwards, once per pixel.
 float packFilter(vec3 through) {
