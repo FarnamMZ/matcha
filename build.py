@@ -91,6 +91,10 @@ opt('REFLECTION_STEPS', S, '16', ['10','16','24','32'], 'Reflection Quality')
 opt('WATER_REFRACTION', S, '0.00', rng(0, 2, .1), 'Refraction', 'Bends what is behind the water. 0 is off.')
 opt('WATER_FOAM', S, '0.00', rng(0, 2, .25), 'Shore Foam', '0 is off.')
 opt('CAUSTICS', B, True, label='Light Patterns', tip='Moving light on the ground while you are under water.')
+opt('LAVA_STYLE', C, '1', ['0','1'], 'Lava Style', 'Drawn is glowing melt with dark crust that moves. Texture shows the lava of your resource pack.', {'0':'Texture','1':'Drawn'})
+opt('LAVA_CRUST', S, '0.50', rng(0, 1, .1), 'Crust', 'How much of the lava is dark. Only for the Drawn style.')
+opt('LAVA_SPEED', S, '1.00', rng(0, 3, .25), 'Lava Speed', 'Only for the Drawn style.')
+opt('LAVA_GLOW', S, '1.00', rng(.4, 2, .1), 'Lava Glow', 'Brightness of the lava. Only for the Drawn style.')
 opt('GLASS_SHINE', B, True, label='Glass Shine')
 opt('GLASS_JOINED', B, True, label='Joined Glass and Ice', tip='No borders between blocks: a group of the same glass or ice looks like one piece.')
 opt('CLEAR_ICE', B, True, label='See-Through Ice', tip='Ice you can look through like glass. Not for packed and blue ice.')
@@ -117,7 +121,7 @@ CONST = {'shadowMapResolution': ('int', '2048', ['1024','1536','2048','3072','40
          'sunPathRotation': ('float', '-30.0', [str(i) + '.0' for i in range(-60, 61, 10)], 'Sun Angle', 'Tilts the path of the sun, so shadows are not straight.')}
 
 SCREENS = {   # menu; "-" is an empty cell
- '': '<profile> - [OUTLINES] [LIGHT] [SHADOW] [SKY] [WATER_S] [GLASS_S] [WIND] [FOG_S] [EFFECTS] [COLOR] [WORLD]',
+ '': '<profile> - [OUTLINES] [LIGHT] [SHADOW] [SKY] [WATER_S] [LAVA_S] [GLASS_S] [WIND] [FOG_S] [EFFECTS] [COLOR] [WORLD]',
  'OUTLINES': 'CELSHADING CEL_COLORED CEL_THICKNESS CEL_STRENGTH CEL_INNER CEL_DISTANCE CEL_GLASS WHITE_WORLD',
  'LIGHT': 'LIGHT_BANDS HAND_LIGHT SUN_STRENGTH AMBIENT_STRENGTH CAVE_LIGHT GLOW_STRENGTH TORCH_STRENGTH TORCH_WARMTH [AO] [EYE]',
  'AO': 'SSAO VANILLA_AO AO_AMOUNT AO_SAMPLES', 'EYE': 'NIGHT_EYE NIGHT_EYE_AMOUNT',
@@ -125,6 +129,7 @@ SCREENS = {   # menu; "-" is an empty cell
  'SKY': 'STARS SQUARE_SUN NIGHT_BRIGHTNESS SUNSET_STRENGTH [CLOUDS_S] [SKYCOLOR]', 'SKYCOLOR': 'CUSTOM_SKY SKY_R SKY_G SKY_B',
  'CLOUDS_S': 'CLOUDS CLOUD_ALPHA CLOUD_AMOUNT CLOUD_SPEED CUSTOM_CLOUDS CLOUD_R CLOUD_G CLOUD_B',
  'WATER_S': 'WATER_STYLE - [WCOLOR] [WAVES] [REFLECT] [UNDER] WATER_FOAM WATER_REFRACTION',
+ 'LAVA_S': 'LAVA_STYLE LAVA_CRUST LAVA_SPEED LAVA_GLOW',
  'GLASS_S': 'GLASS_JOINED CLEAR_ICE GLASS_SHINE',
  'WCOLOR': 'WATER_COLOR WATER_TEXTURE WATER_R WATER_ALPHA WATER_G WATER_DENSITY_ABOVE WATER_B',
  'WAVES': 'WATER_WAVES WATER_SWELL WATER_WAVE_HEIGHT WATER_SPEED', 'REFLECT': 'WATER_REFLECTION - REFLECTION_STRENGTH REFLECTION_STEPS',
@@ -137,7 +142,7 @@ SCREENS = {   # menu; "-" is an empty cell
  'COLOR': 'TONEMAP SWIZZLE EXPOSURE WARMTH CONTRAST SATURATION VIBRANCE [MONO_S]', 'MONO_S': 'MONO MONO_A MONO_R MONO_G MONO_B',
  'WORLD': '[HEAT] [BOX]', 'HEAT': 'NETHER_HEAT - HEAT_AMOUNT HEAT_SPEED', 'BOX': 'CUSTOM_BOX BOX_R BOX_G BOX_B'}
 SCREEN_NAMES = dict(OUTLINES='Outlines', LIGHT='Light', AO='Ambient Occlusion', EYE='Night Eye', SHADOW='Shadows', SKY='Sky', SKYCOLOR='Sky Colour', CLOUDS_S='Clouds',
- WATER_S='Water', GLASS_S='Glass and Ice', WCOLOR='Water Colour', WAVES='Waves', REFLECT='Reflections', UNDER='Under Water', WIND='Waving Blocks', FOG_S='Fog', OFOG='Overworld Fog', NFOG='Nether Fog',
+ WATER_S='Water', LAVA_S='Lava', GLASS_S='Glass and Ice', WCOLOR='Water Colour', WAVES='Waves', REFLECT='Reflections', UNDER='Under Water', WIND='Waving Blocks', FOG_S='Fog', OFOG='Overworld Fog', NFOG='Nether Fog',
  EFOG='End Fog', EFFECTS='Effects', DOF='Depth of Field', MBLUR='Motion Blur', GRAIN='Film Grain', COLOR='Colour', MONO_S='Monochrome', WORLD='World', HEAT='Nether Heat', BOX='Selection Box')
 PROFILES = {
  'LOW': '!SHADOWS !ENTITY_SHADOWS !SSAO !SUN_RAYS BLOOM AA:1 shadowMapResolution:1024 shadowDistance:64.0 SHADOW_QUALITY:0 AO_SAMPLES:8 REFLECTION_STEPS:10',

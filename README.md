@@ -77,6 +77,7 @@ Open Video Settings > Shader Packs > Shader Pack Settings. Point at an option to
 | Light and Shadows | Light steps, brightness of sun, shade, caves and torches, shadow quality and distance |
 | Sky | Stars, night brightness, sunset, clouds, square or round sun |
 | Water | Style, colour, waves, reflections, what it looks like under water |
+| Lava | Drawn or from your resource pack, crust, speed, glow |
 | Glass and Ice | Joined blocks, see-through ice, shine |
 | Waving Blocks | Plants, leaves, wind speed and strength |
 | Fog | Strength and colour for each dimension |
