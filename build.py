@@ -1,7 +1,7 @@
 """Builds the Matcha shader pack:  python build.py [output.zip]
 Every option is described once below; the settings file, menu, sliders and names are generated from it."""
 import os, sys, zipfile
-HERE = os.path.dirname(os.path.abspath(__file__)); VERSION = '1.5.0'
+HERE = os.path.dirname(os.path.abspath(__file__)); VERSION = '1.6.0'
 def rng(a, b, s, nd=2): return [('%.*f' % (nd, a + i * s)) for i in range(int(round((b - a) / s)) + 1)]
 RGB = [str(i) + '.0' for i in range(0, 256, 5)]
 B, C, S = 'bool', 'choice', 'slider'
@@ -76,7 +76,7 @@ opt('CUSTOM_CLOUDS', B, False, label='Custom Cloud Colour'); rgb('CLOUD', 255, 2
 opt('CLOUD_ALPHA', S, '0.90', rng(.1, 1, .1), 'Alpha')
 # --- water
 opt('WATER_STYLE', C, '0', ['0','1'], 'Water Style', 'Simple is plain clear water. Realistic has moving waves that mirror the sky and the land.', {'0':'Simple','1':'Realistic'})
-opt('WATER_COLOR', C, '1', ['0','1'], 'Water Colour', '', {'0':'From the Biome','1':'Custom'}); rgb('WATER', 15, 80, 165, 'water')
+opt('WATER_COLOR', C, '0', ['0','1'], 'Water Colour', 'From the Biome: blue in most places, murky green in swamps and sewers. Custom: the same colour everywhere, set below.', {'0':'From the Biome','1':'Custom'}); rgb('WATER', 15, 80, 165, 'water')
 opt('WATER_ALPHA', S, '0.65', rng(.05, 1, .05), 'Alpha', 'How solid the surface is.')
 opt('WATER_TEXTURE', B, False, label='Water Texture', tip='Shows the texture of your resource pack on water.')
 opt('WATER_DENSITY', S, '1.00', rng(.25, 8, .25), 'Underwater Density', 'Fog when you are under water.')
