@@ -35,6 +35,10 @@
 #else
     #include "/lib/light.glsl"
     #include "/lib/fog.glsl"
+    #ifdef TERRAIN
+        #include "/lib/wave.glsl"
+        #include "/lib/lava.glsl"
+    #endif
     in vec2 uv, lm;
     in vec4 tint;
     in vec3 player, normal;
@@ -85,6 +89,12 @@
             #endif
         }
         outColor = vec4(albedo * light, color.a);
+        #if defined TERRAIN && LAVA_STYLE == 1 && !defined WHITE_WORLD
+            if (id == 10006.0) {
+                vec3 slope = normalize(cross(dFdx(player), dFdy(player)));
+                outColor.rgb = lavaColor(player + cameraPosition, n, dot(slope, n) < 0.0 ? -slope : slope, length(player));
+            }
+        #endif
         #ifndef HAND
             if (late && !fullBright) { vec4 f = worldFog(player); outColor.rgb = mix(outColor.rgb, f.rgb, f.a); }
         #endif
