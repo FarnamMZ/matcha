@@ -1,0 +1,19 @@
+effect clear @a
+kill @e[type=!player]
+fill -8 74 -8 8 88 40 minecraft:stone_bricks
+fill -5 80 -6 5 85 38 minecraft:air
+fill -3 78 -6 3 79 38 minecraft:water
+fill -3 77 -6 3 77 38 minecraft:mossy_stone_bricks
+fill -3 77 20 3 77 24 minecraft:cobblestone
+fill -1 88 8 1 86 12 minecraft:air
+fill -1 88 26 1 86 30 minecraft:air
+setblock -5 82 4 minecraft:wall_torch[facing=east]
+setblock 5 82 14 minecraft:wall_torch[facing=west]
+setblock -5 82 22 minecraft:wall_torch[facing=east]
+setblock 5 82 34 minecraft:wall_torch[facing=west]
+setblock 1 78 6 minecraft:oak_log
+setblock -2 78 12 minecraft:chest
+fillbiome -8 74 -8 8 88 40 minecraft:swamp
+time set 6000
+setblock 0 82 -5 minecraft:barrier
+tp @a 0.5 83 -4.5 0 22

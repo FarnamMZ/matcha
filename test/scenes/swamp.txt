@@ -1,0 +1,3 @@
+fillbiome -24 60 0 24 80 12 minecraft:swamp
+fillbiome -24 60 13 24 80 26 minecraft:swamp
+fillbiome -24 60 27 24 80 40 minecraft:swamp

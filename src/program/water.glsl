@@ -116,7 +116,7 @@
             float thick = max(bed - viewDistance(gl_FragCoord.z), 0.0) * length(player) / max(viewDistance(gl_FragCoord.z), 0.05);
 
             #if WATER_COLOR == 0
-                vec3 body = toLinear(tint.rgb);
+                vec3 body = waterColor(tint.rgb);
             #else
                 vec3 body = rgb255(WATER_R, WATER_G, WATER_B);
             #endif
@@ -142,10 +142,12 @@
                 // then a quick drop into the dark. This uses the real depth, so shallow water is also clear from the side.
                 // Falling and sloped water is a thin sheet, whatever is behind it.
                 float level = smoothstep(0.970, 0.995, abs(normalize(cross(dFdx(still), dFdy(still))).y));
-                float left = saturate(1.0 - thick * abs(dir.y) * level * WATER_DENSITY_ABOVE * 4.0 / 15.0);
+                float left = saturate(1.0 - thick * abs(dir.y) * level * WATER_DENSITY_ABOVE * 2.1 / 15.0);
                 left /= 4.0 - 3.0 * left;
                 left = mix(left, 1.0 - pow(1.0 - left, 4.0), 0.5);
-                vec3 through = min((1.0 - WATER_ALPHA) * mix(vec3(0.50), vec3(1.80), pow(hue, vec3(0.8))), 1.0) * pow(vec3(max(left, 1e-4)), mix(vec3(1.2), vec3(0.9), hue));
+                vec3 sieve = (0.10 + 0.90 * pow(hue * vec3(1.0, 0.45, 1.0), vec3(0.25))) * vec3(0.76, 1.0, 1.0);
+                sieve *= 1.00 / luma(sieve); // equally clear in every colour
+                vec3 through = min((1.0 - WATER_ALPHA) * sieve, 1.0) * pow(vec3(max(left, 1e-4)), mix(vec3(1.2), vec3(0.9), hue));
                 color = body * mix(vec3(0.50), vec3(1.25), hue) * WATER_ALPHA * mix(1.20, 0.50, level);
                 alpha = 1.0 - through.g; // red and blue follow in late.glsl
                 filterData = packFilter(through);
