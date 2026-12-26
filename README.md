@@ -42,6 +42,12 @@ You can see the ground in shallow water, and it gets darker with depth. The colo
 |---|---|
 | ![A pool that gets deeper in steps, from clear to dark blue](docs/water-depth.jpg) | ![Light patterns on the sand between coral and kelp](docs/underwater.jpg) |
 
+### Living lava
+
+Glowing lava swirls slowly under drifting dark crust, falls run down and streams flow downhill. You can change the crust, speed and glow, or go back to the lava of your resource pack.
+
+![A lake of glowing lava with dark crust in the Nether](docs/lava.jpg)
+
 ### Joined glass and ice
 
 Glass or ice blocks of the same kind look like one clear piece with a single line around it.
@@ -91,7 +97,7 @@ Open Video Settings > Shader Packs > Shader Pack Settings. Point at an option to
 3. Put it in the `shaderpacks` folder of your game.
 4. In the game, open Video Settings > Shader Packs and pick Matcha.
 
-**Updating?** To keep your settings, give the old settings file the new name: for example `Matcha-1.5.0.zip.txt` becomes `Matcha-1.6.0.zip.txt`.
+**Updating?** To keep your settings, give the old settings file the new name: for example `Matcha-1.6.0.zip.txt` becomes `Matcha-1.7.0.zip.txt`.
 
 ## Speed
 
